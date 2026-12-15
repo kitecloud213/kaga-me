@@ -1,16 +1,36 @@
 import { Router } from 'express';
 import { getLocalDateString, type KagaDb, type RoomRuntimeState } from '../db';
-import { computeLevelProgress, evaluateRoomPublishReward } from '../rpgEngine';
+import { applyDailyReset, computeLevelProgress, evaluateRoomPublishReward } from '../rpgEngine';
 import type { FurnitureDef, GameData, RoomPlacement } from '../types';
 import type { WsHub } from '../wsHub';
+
+const VALID_ROTATIONS = new Set([0, 90, 180, 270]);
 
 function validatePlacements(
   room: RoomRuntimeState,
   placements: RoomPlacement[],
   furnitureMap: Map<string, FurnitureDef>,
-  ownerOverride: boolean
+  isOwner: boolean
 ): string | null {
+  const seenIds = new Set<string>();
+  const occupied = new Set<string>();
+
   for (const p of placements) {
+    if (!p || typeof p.id !== 'string' || !p.id.trim()) {
+      return '家具項目缺少有效的 id';
+    }
+    if (seenIds.has(p.id)) {
+      return `重複的家具 id：${p.id}`;
+    }
+    seenIds.add(p.id);
+
+    if (!Number.isInteger(p.gridX) || !Number.isInteger(p.gridY)) {
+      return `家具 ${p.id} 座標必須為整數`;
+    }
+    if (!VALID_ROTATIONS.has(p.rotation)) {
+      return `家具 ${p.id} 旋轉角度無效`;
+    }
+
     const def = furnitureMap.get(p.furnitureId);
     if (!def) return `未知家具：${p.furnitureId}`;
     const rot = p.rotation === 90 || p.rotation === 270;
@@ -28,12 +48,19 @@ function validatePlacements(
         if (!ch || ch === '#' || ch === 'W' || ch === ' ') {
           return `家具 ${def.name} 不可放置於牆面或室外 (${tx}, ${ty})`;
         }
-        if (!ownerOverride) {
+        if (def.blocking) {
+          const key = `${tx},${ty}`;
+          if (occupied.has(key)) {
+            return `家具 ${def.name} 與其他家具重疊 (${tx}, ${ty})`;
+          }
+          occupied.add(key);
+        }
+        if (!isOwner) {
           const privZone = room.zones.find(
             (z) => !z.isPublic && tx >= z.x && tx < z.x + z.w && ty >= z.y && ty < z.y + z.h
           );
           if (privZone) {
-            return `區域「${privZone.name}」目前為私人隱私模式，不可放置家具`;
+            return `區域「${privZone.name}」目前為私人隱私模式，僅屋主可編輯`;
           }
         }
       }
@@ -57,10 +84,9 @@ export function createRoomsRouter(deps: { db: KagaDb; data: GameData; wsHub: WsH
   });
 
   router.put('/rooms/:roomId/placements', (req, res) => {
-    const { userId = 'zero', placements, ownerOverride = false } = req.body as {
+    const { userId = 'zero', placements } = (req.body ?? {}) as {
       userId?: string;
       placements?: RoomPlacement[];
-      ownerOverride?: boolean;
     };
     if (!Array.isArray(placements)) {
       res.status(400).json({ error: '缺少 placements 陣列' });
@@ -72,7 +98,8 @@ export function createRoomsRouter(deps: { db: KagaDb; data: GameData; wsHub: WsH
       return;
     }
 
-    const err = validatePlacements(room, placements, furnitureMap, Boolean(ownerOverride));
+    const isOwner = userId === 'zero';
+    const err = validatePlacements(room, placements, furnitureMap, isOwner);
     if (err) {
       res.status(400).json({ error: err });
       return;
@@ -93,19 +120,27 @@ export function createRoomsRouter(deps: { db: KagaDb; data: GameData; wsHub: WsH
     if (reward.eligible) {
       const bundle = db.getCharacterBundle(userId, today);
       if (bundle) {
-        const nextTotalExp = bundle.character.totalExp + reward.exp;
+        const baseChar = applyDailyReset(bundle.character, today, data.config);
+        const nextTotalExp = baseChar.totalExp + reward.exp;
         const prog = computeLevelProgress(nextTotalExp, data.config);
+        const leveledUp = prog.level > baseChar.level;
+        const nextMaxHp = 100 + (prog.level - 1) * 10 + Math.max(0, baseChar.str - 10) * 2;
+        const nextMaxMp = 60 + (prog.level - 1) * 5 + Math.max(0, baseChar.int - 10) * 2;
         const nextChar = {
-          ...bundle.character,
+          ...baseChar,
           level: prog.level,
           totalExp: nextTotalExp,
-          dex: bundle.character.dex + reward.dex,
-          rep: bundle.character.rep + reward.rep
+          maxHp: nextMaxHp,
+          maxMp: nextMaxMp,
+          hp: Math.min(nextMaxHp, baseChar.hp + (leveledUp ? 15 : 0)),
+          mp: Math.min(nextMaxMp, baseChar.mp + (leveledUp ? 10 : 0)),
+          dex: baseChar.dex + reward.dex,
+          rep: baseChar.rep + reward.rep
         };
         db.saveCharacterState(nextChar, bundle.jobs, null, {
           sourceType: 'room_editor',
           actionId: 'room-publish',
-          category: 'craft',
+          category: 'room_editor',
           expGained: reward.exp,
           statDelta: { dex: reward.dex, rep: reward.rep },
           glimmerSkillId: null,
@@ -122,7 +157,7 @@ export function createRoomsRouter(deps: { db: KagaDb; data: GameData; wsHub: WsH
   });
 
   router.post('/rooms/:roomId/preset', (req, res) => {
-    const { userId = 'zero', presetId } = req.body as { userId?: string; presetId?: string };
+    const { userId = 'zero', presetId } = (req.body ?? {}) as { userId?: string; presetId?: string };
     const room = db.getRoomsState().find((r) => r.id === req.params.roomId);
     if (!room) {
       res.status(404).json({ error: '找不到該樓層' });
@@ -140,7 +175,7 @@ export function createRoomsRouter(deps: { db: KagaDb; data: GameData; wsHub: WsH
   });
 
   router.patch('/rooms/:roomId/zones/:zoneId/privacy', (req, res) => {
-    const { isPublic } = req.body as { isPublic?: boolean };
+    const { isPublic } = (req.body ?? {}) as { isPublic?: boolean };
     if (typeof isPublic !== 'boolean') {
       res.status(400).json({ error: '缺少 isPublic 布林值' });
       return;

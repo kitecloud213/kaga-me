@@ -9,6 +9,7 @@ export function mountRoomEditorView(
     furniture: FurnitureDef[];
     furnitureMap: Map<string, FurnitureDef>;
     activeFloorId: string;
+    allowPrivate: boolean;
     onSelectFloor: (floorId: string) => void;
     onPublish: (roomId: string, placements: RoomPlacement[]) => Promise<void>;
     onApplyPreset: (roomId: string, presetId: string) => Promise<void>;
@@ -121,7 +122,7 @@ export function mountRoomEditorView(
     if (hoverTile && !eraseMode) {
       const def = state.furnitureMap.get(selectedFurnitureId);
       if (def) {
-        const check = canPlaceFurniture(room, def, hoverTile.x, hoverTile.y, rotation, state.furnitureMap, undefined, true);
+        const check = canPlaceFurniture(room, def, hoverTile.x, hoverTile.y, rotation, state.furnitureMap, undefined, state.allowPrivate);
         const { w, h } = getRotatedSize(def.w, def.h, rotation);
         ctx.fillStyle = check.ok ? 'rgba(52, 211, 153, 0.42)' : 'rgba(248, 113, 113, 0.5)';
         ctx.fillRect(hoverTile.x * tileSize, hoverTile.y * tileSize, w * tileSize, h * tileSize);
@@ -207,7 +208,7 @@ export function mountRoomEditorView(
 
     const def = state.furnitureMap.get(selectedFurnitureId);
     if (!def) return;
-    const check = canPlaceFurniture(draftRoom(), def, hoverTile.x, hoverTile.y, rotation, state.furnitureMap, undefined, true);
+    const check = canPlaceFurniture(draftRoom(), def, hoverTile.x, hoverTile.y, rotation, state.furnitureMap, undefined, state.allowPrivate);
     if (!check.ok) return;
     draftPlacements.push({
       id: `item-${Date.now()}-${Math.floor(Math.random() * 1000)}`,

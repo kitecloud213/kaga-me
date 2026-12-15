@@ -56,15 +56,14 @@ export const api = {
   saveRoomPlacements: (
     roomId: string,
     userId: string,
-    placements: RoomPlacement[],
-    ownerOverride = true
+    placements: RoomPlacement[]
   ) =>
     fetchJson<{
       room: RoomState;
       reward: { eligible: boolean; reason?: string; dex: number; rep: number; exp: number };
     }>(`/api/rooms/${roomId}/placements`, {
       method: 'PUT',
-      body: JSON.stringify({ userId, placements, ownerOverride })
+      body: JSON.stringify({ userId, placements })
     }),
   applyPreset: (roomId: string, userId: string, presetId: string) =>
     fetchJson<{ room: RoomState; appliedPreset: string }>(`/api/rooms/${roomId}/preset`, {

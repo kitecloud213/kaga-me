@@ -161,28 +161,35 @@ export function createDatabase(dbPath: string, data: GameData): KagaDb {
 
     saveCharacterState(char, jobs, newSkill, log) {
       const ts = new Date().toISOString();
-      sqlite.prepare(`
-        UPDATE characters SET level=?, total_exp=?, current_job_id=?, hp=?, max_hp=?, mp=?, max_mp=?,
-        str=?, dex=?, int=?, rep=?, status_state=?, focus_buff_charges=?, last_reset_date=?, updated_at=?
-        WHERE user_id=?
-      `).run(
-        char.level, char.totalExp, char.currentJobId, char.hp, char.maxHp, char.mp, char.maxMp,
-        char.str, char.dex, char.int, char.rep, char.statusState, char.focusBuffCharges, char.lastResetDate, ts, char.userId
-      );
-      for (const j of jobs) {
-        sqlite.prepare('UPDATE character_jobs SET mastery_star=?, job_exp=?, is_unlocked=? WHERE user_id=? AND job_id=?')
-          .run(j.masteryStar, j.jobExp, j.isUnlocked ? 1 : 0, char.userId, j.jobId);
-      }
-      if (newSkill) {
-        sqlite.prepare('INSERT OR IGNORE INTO character_skills VALUES (?, ?, 1, ?)').run(char.userId, newSkill.skillId, newSkill.unlockedAt);
-      }
-      if (log) {
-        sqlite.prepare(
-          'INSERT INTO activity_logs (user_id, source_type, action_id, category, exp_gained, stat_delta_json, glimmer_skill_id, local_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        ).run(
-          char.userId, log.sourceType, log.actionId, log.category, log.expGained,
-          JSON.stringify(log.statDelta), log.glimmerSkillId, log.localDate, log.createdAt
+      sqlite.exec('BEGIN');
+      try {
+        sqlite.prepare(`
+          UPDATE characters SET level=?, total_exp=?, current_job_id=?, hp=?, max_hp=?, mp=?, max_mp=?,
+          str=?, dex=?, int=?, rep=?, status_state=?, focus_buff_charges=?, last_reset_date=?, updated_at=?
+          WHERE user_id=?
+        `).run(
+          char.level, char.totalExp, char.currentJobId, char.hp, char.maxHp, char.mp, char.maxMp,
+          char.str, char.dex, char.int, char.rep, char.statusState, char.focusBuffCharges, char.lastResetDate, ts, char.userId
         );
+        for (const j of jobs) {
+          sqlite.prepare('UPDATE character_jobs SET mastery_star=?, job_exp=?, is_unlocked=? WHERE user_id=? AND job_id=?')
+            .run(j.masteryStar, j.jobExp, j.isUnlocked ? 1 : 0, char.userId, j.jobId);
+        }
+        if (newSkill) {
+          sqlite.prepare('INSERT OR IGNORE INTO character_skills VALUES (?, ?, 1, ?)').run(char.userId, newSkill.skillId, newSkill.unlockedAt);
+        }
+        if (log) {
+          sqlite.prepare(
+            'INSERT INTO activity_logs (user_id, source_type, action_id, category, exp_gained, stat_delta_json, glimmer_skill_id, local_date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+          ).run(
+            char.userId, log.sourceType, log.actionId, log.category, log.expGained,
+            JSON.stringify(log.statDelta), log.glimmerSkillId, log.localDate, log.createdAt
+          );
+        }
+        sqlite.exec('COMMIT');
+      } catch (err) {
+        sqlite.exec('ROLLBACK');
+        throw err;
       }
     },
 
@@ -223,11 +230,18 @@ export function createDatabase(dbPath: string, data: GameData): KagaDb {
 
     saveRoomPlacements(roomId, placements, updatedBy) {
       const ts = new Date().toISOString();
-      sqlite.prepare('DELETE FROM room_placements WHERE room_id = ?').run(roomId);
-      for (const p of placements) {
-        sqlite.prepare('INSERT INTO room_placements VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
-          p.id, roomId, p.furnitureId, p.gridX, p.gridY, p.rotation, updatedBy, ts
-        );
+      sqlite.exec('BEGIN');
+      try {
+        sqlite.prepare('DELETE FROM room_placements WHERE room_id = ?').run(roomId);
+        for (const p of placements) {
+          sqlite.prepare('INSERT INTO room_placements VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(
+            p.id, roomId, p.furnitureId, p.gridX, p.gridY, p.rotation, updatedBy, ts
+          );
+        }
+        sqlite.exec('COMMIT');
+      } catch (err) {
+        sqlite.exec('ROLLBACK');
+        throw err;
       }
     },
 

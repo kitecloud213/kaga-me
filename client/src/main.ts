@@ -168,13 +168,14 @@ function renderApp() {
       furniture,
       furnitureMap,
       activeFloorId,
+      allowPrivate: activeUserId === 'zero',
       onSelectFloor: (fid) => {
         activeFloorId = fid;
         renderApp();
       },
       onPublish: async (roomId, placements) => {
         try {
-          const res = await api.saveRoomPlacements(roomId, activeUserId, placements, true);
+          const res = await api.saveRoomPlacements(roomId, activeUserId, placements);
           showToast(
             res.reward.eligible
               ? `✅ 房間擺設已即時同步！獲得空間整備獎勵 <strong>DEX +${res.reward.dex}, REP +${res.reward.rep}, +${res.reward.exp} EXP</strong>`

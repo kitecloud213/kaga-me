@@ -19,11 +19,29 @@ describe('loadGameData', () => {
 
   it('references only valid furniture IDs inside room presets and valid categories in actions', () => {
     const data = loadGameData();
-    const furnitureIds = new Set(data.furniture.map((f) => f.id));
+    const furnitureMap = new Map(data.furniture.map((f) => [f.id, f]));
     for (const room of data.rooms) {
       for (const preset of room.presets) {
+        const occupied = new Set<string>();
         for (const p of preset.placements) {
-          expect(furnitureIds.has(p.furnitureId)).toBe(true);
+          const def = furnitureMap.get(p.furnitureId);
+          expect(def).toBeDefined();
+          const rot = p.rotation === 90 || p.rotation === 270;
+          const w = rot ? def!.h : def!.w;
+          const h = rot ? def!.w : def!.h;
+          for (let dy = 0; dy < h; dy += 1) {
+            for (let dx = 0; dx < w; dx += 1) {
+              const tx = p.gridX + dx;
+              const ty = p.gridY + dy;
+              const ch = room.layout[ty]?.[tx];
+              expect(ch && ch !== '#' && ch !== 'W' && ch !== ' ').toBe(true);
+              if (def!.blocking) {
+                const key = `${tx},${ty}`;
+                expect(occupied.has(key)).toBe(false);
+                occupied.add(key);
+              }
+            }
+          }
         }
       }
     }

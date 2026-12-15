@@ -164,4 +164,63 @@ describe('kaga-me REST API', () => {
     expect(card.body.hasEinkDevice).toBe(true);
     db.close();
   });
+
+  it('blocks non-owner private-zone writes even with ownerOverride=true, rejects overlap/bad shapes without wiping DB, isolates room-publish from craft soft cap, and resets stale day on E-Ink', async () => {
+    const { app, db } = buildTestServer();
+
+    // Critical 1: non-owner cannot spoof ownerOverride into private zone
+    await invokeApp(app, 'PATCH', '/api/rooms/floor-2f/zones/room-2f-a/privacy', { isPublic: false });
+    const spoofRes = await invokeApp(app, 'PUT', '/api/rooms/floor-2f/placements', {
+      userId: 'ken',
+      ownerOverride: true,
+      placements: [{ id: 'spoof-1', furnitureId: 'leather-chair', gridX: 16, gridY: 5, rotation: 0 }]
+    });
+    expect(spoofRes.status).toBe(400);
+
+    // Owner ('zero') CAN edit private zone cleanly
+    const ownerRes = await invokeApp(app, 'PUT', '/api/rooms/floor-2f/placements', {
+      userId: 'zero',
+      placements: [{ id: 'owner-1', furnitureId: 'leather-chair', gridX: 16, gridY: 5, rotation: 0 }]
+    });
+    expect(ownerRes.status).toBe(200);
+
+    // Important 1: reject overlapping blocking furniture, bad rotation, and duplicate IDs without wiping existing placements
+    const overlapRes = await invokeApp(app, 'PUT', '/api/rooms/floor-1f/placements', {
+      userId: 'zero',
+      placements: [
+        { id: 'ov-1', furnitureId: 'camel-l-sofa', gridX: 4, gridY: 8, rotation: 0 },
+        { id: 'ov-2', furnitureId: 'leather-chair', gridX: 5, gridY: 8, rotation: 0 }
+      ]
+    });
+    expect(overlapRes.status).toBe(400);
+
+    const dupRes = await invokeApp(app, 'PUT', '/api/rooms/floor-1f/placements', {
+      userId: 'zero',
+      placements: [
+        { id: 'dup-1', furnitureId: 'leather-chair', gridX: 4, gridY: 8, rotation: 0 },
+        { id: 'dup-1', furnitureId: 'leather-chair', gridX: 6, gridY: 8, rotation: 0 }
+      ]
+    });
+    expect(dupRes.status).toBe(400);
+    const roomsStillIntact = await invokeApp(app, 'GET', '/api/rooms');
+    expect(roomsStillIntact.body.rooms[0].placements.length).toBeGreaterThan(5);
+
+    // Important 2: room publish must NOT consume 'craft' daily soft cap
+    const charAfterPub = await invokeApp(app, 'GET', '/api/characters/zero');
+    expect(charAfterPub.body.todayCategoryCounts.craft ?? 0).toBe(0);
+
+    // Important 3: E-Ink endpoint applies calendar-day reset for stale date
+    const bundle = db.getCharacterBundle('zero')!;
+    db.saveCharacterState(
+      { ...bundle.character, hp: 0, mp: 5, statusState: 'fatigued', lastResetDate: '2020-01-01' },
+      bundle.jobs,
+      null,
+      null
+    );
+    const einkAfterNewDay = await invokeApp(app, 'GET', '/api/eink/zero/card');
+    expect(einkAfterNewDay.status).toBe(200);
+    expect(einkAfterNewDay.body.mp).toBe(bundle.character.maxMp);
+    expect(einkAfterNewDay.body.hp).toBeGreaterThan(0);
+    db.close();
+  });
 });
