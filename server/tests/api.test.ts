@@ -47,7 +47,7 @@ function invokeApp(
       return (origEnd as (...a: unknown[]) => ServerResponse)(chunk, ...args);
     }) as typeof res.end;
 
-    app(req, res, (err?: unknown) => {
+    app(req as never, res as never, (err?: unknown) => {
       if (err) reject(err);
     });
 

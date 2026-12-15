@@ -1,0 +1,228 @@
+import './styles/retro.css';
+import { api, connectWs } from './api';
+import type { CharacterBundleResponse, EinkCardPayload, FurnitureDef, ProjectRecord, RoomState, UserSummary } from './types';
+import { mountMapView } from './views/mapView';
+import { mountRoomEditorView } from './views/roomEditorView';
+import { mountCharacterView } from './views/characterView';
+import { mountEinkView } from './views/einkView';
+import { mountProjectsView } from './views/projectsView';
+
+type TabKey = 'map' | 'editor' | 'character' | 'eink' | 'projects';
+
+let activeTab: TabKey = 'map';
+let activeFloorId = 'floor-1f';
+let activeUserId = 'zero';
+let kioskMode = false;
+
+let users: UserSummary[] = [];
+let rooms: RoomState[] = [];
+let furniture: FurnitureDef[] = [];
+let furnitureMap = new Map<string, FurnitureDef>();
+let projects: ProjectRecord[] = [];
+let charBundle: CharacterBundleResponse | null = null;
+let einkCard: EinkCardPayload | null = null;
+let cleanupView: (() => void) | null = null;
+
+function showToast(message: string) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = 'rpg-window toast';
+  el.innerHTML = message;
+  document.body.appendChild(el);
+  window.setTimeout(() => el.remove(), 4200);
+}
+
+function showGlimmerModal(skill: { name: string; description: string }) {
+  const modal = document.createElement('div');
+  modal.className = 'glimmer-modal';
+  modal.innerHTML = `
+    <div class="rpg-window glimmer-box">
+      <div style="font-size:2.2rem;">💡</div>
+      <div style="font-size:1.25rem;font-weight:800;color:#facc15;margin:6px 0;">閃き！領悟新技能</div>
+      <div style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">《${skill.name}》</div>
+      <div style="font-size:0.86rem;color:#cbd5e1;margin-bottom:14px;">${skill.description}</div>
+      <button class="rpg-btn primary" id="close-glimmer">太棒了！</button>
+    </div>
+  `;
+  modal.querySelector('#close-glimmer')!.addEventListener('click', () => modal.remove());
+  document.body.appendChild(modal);
+}
+
+async function refreshAll() {
+  const [uRes, rRes, pRes, cRes, eRes] = await Promise.all([
+    api.getUsers(),
+    api.getRooms(),
+    api.getProjects(),
+    api.getCharacter(activeUserId),
+    api.getEinkCard(activeUserId)
+  ]);
+  users = uRes.users;
+  rooms = rRes.rooms;
+  furniture = rRes.furniture;
+  furnitureMap = new Map(furniture.map((f) => [f.id, f]));
+  projects = pRes.projects;
+  charBundle = cRes;
+  einkCard = eRes;
+  renderApp();
+}
+
+async function executeCheckin(actionId: string, label?: string) {
+  const res = await api.checkin(activeUserId, actionId);
+  const mults = Object.entries(res.multipliers)
+    .filter(([, v]) => v !== 1)
+    .map(([k, v]) => `${k} ${v}×`)
+    .join(' · ');
+  const deltaStr = Object.entries(res.statDelta)
+    .map(([k, v]) => `${k.toUpperCase()} +${v}`)
+    .join(' ');
+  showToast(
+    `<strong>${label ? `📡 ${label}：` : '✨ 行動完成！'}</strong> +${res.expGained} EXP ${deltaStr ? `(${deltaStr})` : ''}` +
+      `${mults ? `<div style="font-size:0.76rem;color:#cbd5e1;">倍率明細：${mults}</div>` : ''}` +
+      `${res.leveledUp ? `<div style="color:#facc15;font-weight:800;">🎉 升級！LV.${res.previousLevel} → LV.${res.character.level}</div>` : ''}` +
+      `${res.newlyUnlockedJobs.length ? `<div style="color:#34d399;font-weight:800;">⚔️ 解鎖新職業：${res.newlyUnlockedJobs.join(', ')}</div>` : ''}`
+  );
+  if (res.glimmerSkill) showGlimmerModal(res.glimmerSkill);
+  await refreshAll();
+}
+
+function renderApp() {
+  if (cleanupView) {
+    cleanupView();
+    cleanupView = null;
+  }
+  document.body.classList.toggle('kiosk-mode', kioskMode);
+  const root = document.getElementById('app')!;
+  root.innerHTML = `
+    <div class="app-shell">
+      <div class="rpg-window topbar">
+        <div class="brand-box">
+          <img src="/assets/hakusandai-exterior.png" class="brand-emblem" alt="kaga-me 白山台" />
+          <div>
+            <div class="brand-title">kaga-me｜加賀・鏡之現實世界模擬器</div>
+            <div class="brand-sub">白山台據點（石川縣加賀市白山台 8-112）· SFC 16-bit × E-Ink 公會卡</div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <select id="user-select" class="rpg-select hide-in-kiosk">
+            ${users
+              .map(
+                (u) =>
+                  `<option value="${u.id}" ${u.id === activeUserId ? 'selected' : ''}>${u.displayName} (LV.${u.level})</option>`
+              )
+              .join('')}
+          </select>
+          <button class="rpg-btn ${kioskMode ? 'warn' : ''}" id="btn-kiosk">
+            ${kioskMode ? '退出大螢幕 Kiosk' : '📺 據點大螢幕 Kiosk'}
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="rpg-btn ${activeTab === 'map' ? 'active' : ''}" data-tab="map">🗺️ 白山台 16-bit 地圖</button>
+        <button class="rpg-btn ${activeTab === 'editor' ? 'active' : ''}" data-tab="editor">🪑 半自動房間編輯器</button>
+        <button class="rpg-btn ${activeTab === 'character' ? 'active' : ''}" data-tab="character">⚔️ 角色・轉職・NFC 打卡</button>
+        <button class="rpg-btn ${activeTab === 'eink' ? 'active' : ''}" data-tab="eink">🪪 E-Ink 公會卡預覽</button>
+        <button class="rpg-btn ${activeTab === 'projects' ? 'active' : ''}" data-tab="projects">🏗️ 生活實驗室專案</button>
+      </div>
+
+      <div id="view-root"></div>
+    </div>
+  `;
+
+  root.querySelector<HTMLSelectElement>('#user-select')!.onchange = (e) => {
+    activeUserId = (e.target as HTMLSelectElement).value;
+    void refreshAll();
+  };
+  root.querySelector<HTMLButtonElement>('#btn-kiosk')!.onclick = () => {
+    kioskMode = !kioskMode;
+    if (kioskMode) activeTab = 'map';
+    renderApp();
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
+    btn.onclick = () => {
+      activeTab = btn.dataset.tab as TabKey;
+      renderApp();
+    };
+  });
+
+  const viewRoot = root.querySelector<HTMLElement>('#view-root')!;
+  if (activeTab === 'map' && rooms.length > 0) {
+    cleanupView = mountMapView(viewRoot, {
+      rooms,
+      furnitureMap,
+      users,
+      projects,
+      activeFloorId,
+      activeUserId,
+      kioskMode,
+      onSelectFloor: (fid) => {
+        activeFloorId = fid;
+        renderApp();
+      },
+      onTriggerNfc: (actionId, label) => void executeCheckin(actionId, label)
+    });
+  } else if (activeTab === 'editor' && rooms.length > 0) {
+    cleanupView = mountRoomEditorView(viewRoot, {
+      rooms,
+      furniture,
+      furnitureMap,
+      activeFloorId,
+      onSelectFloor: (fid) => {
+        activeFloorId = fid;
+        renderApp();
+      },
+      onPublish: async (roomId, placements) => {
+        try {
+          const res = await api.saveRoomPlacements(roomId, activeUserId, placements, true);
+          showToast(
+            res.reward.eligible
+              ? `✅ 房間擺設已即時同步！獲得空間整備獎勵 <strong>DEX +${res.reward.dex}, REP +${res.reward.rep}, +${res.reward.exp} EXP</strong>`
+              : `✅ 房間擺設已即時同步（${res.reward.reason ?? '冷卻中'}）`
+          );
+          await refreshAll();
+        } catch (err) {
+          showToast(`❌ 發布失敗：${(err as Error).message}`);
+        }
+      },
+      onApplyPreset: async (roomId, presetId) => {
+        const res = await api.applyPreset(roomId, activeUserId, presetId);
+        showToast(`⚡ 已切換模板：<strong>${res.appliedPreset}</strong>`);
+        await refreshAll();
+      },
+      onTogglePrivacy: async (roomId, zoneId, isPublic) => {
+        await api.setZonePrivacy(roomId, zoneId, isPublic);
+        showToast(isPublic ? '🌐 已設為公開顯示' : '🔒 已切換為住客隱私霧面遮罩');
+        await refreshAll();
+      }
+    });
+  } else if (activeTab === 'character' && charBundle) {
+    mountCharacterView(viewRoot, charBundle, {
+      onCheckin: (actionId) => executeCheckin(actionId),
+      onActivateFocus: async () => {
+        await api.activateFocus(activeUserId);
+        showToast('⚡ 已啟動《心流結界》！下一次非休息行動獲得 <strong>1.5× EXP</strong>');
+        await refreshAll();
+      },
+      onSwitchJob: async (jobId) => {
+        await api.switchJob(activeUserId, jobId);
+        showToast(`⚔️ 轉職成功！目前職業已切換為 ${jobId}`);
+        await refreshAll();
+      }
+    });
+  } else if (activeTab === 'eink' && einkCard) {
+    mountEinkView(viewRoot, einkCard, refreshAll);
+  } else if (activeTab === 'projects') {
+    mountProjectsView(viewRoot, projects, async (id, pct) => {
+      await api.updateProject(id, pct);
+      showToast(`🏗️ 專案進度已更新為 ${pct}%`);
+      await refreshAll();
+    });
+  }
+}
+
+connectWs(() => {
+  void refreshAll();
+});
+
+void refreshAll();
