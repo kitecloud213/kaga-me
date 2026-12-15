@@ -10,7 +10,7 @@
 - `server/src/types.ts` — 後端共用型別定義
 - `server/src/dataLoader.ts` — 載入並驗證 `data/*.json`
 - `server/src/rpgEngine.ts` — 純函式 RPG 規則（升級、Daily Soft Cap、疲憊、心流、轉職、閃燈泡、房間發布冷卻）
-- `server/src/db.ts` — `node:sqlite` 建表、冪等種子資料與資料存取
+- `server/src/db.ts` / `server/src/dbSchema.ts` — `node:sqlite` 建表、冪等種子資料與資料存取
 - `server/src/wsHub.ts` — WebSocket 廣播中樞
 - `server/src/routes/characters.ts` — 玩家切換、角色查詢、打卡、心流、轉職 API
 - `server/src/routes/rooms.ts` — 房間查詢、家具發布（含碰撞／隱私驗證）、預設模板、隱私切換 API
@@ -46,5 +46,6 @@
 
 ## 5. 開發進度與待辦
 - [x] 完成三份定案企劃書 PDF 與 Phase 1 MVP 設計規格書
-- [ ] Phase 1 Web 主機 MVP 實作中（Task 1–7）
+- [x] 完成 Phase 1 Web 主機 MVP（白山台 8-112 1F/2F 點陣地圖、半自動編輯器、沙發床／折疊拉門切換、RPG 打卡轉職與閃燈泡、296×128 E-Ink 公會卡預覽、生活實驗室專案看板、Kiosk 模式；18/18 測試通過）
 - [ ] 12/25 客人退房後補拍 1F 玄關／門廳細部照片並更新 `data/rooms.json`
+- [ ] Phase 2：ESP32-S3 ＋ 2.9 吋 E-Ink 實機韌體串接 `/api/eink/:userId/card`、遠端組隊 Boss 戰與 PK
