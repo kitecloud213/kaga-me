@@ -13,11 +13,19 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     ...init
   });
-  const body = (await res.json()) as T & { error?: string };
-  if (!res.ok) {
-    throw new Error(body.error ?? `HTTP ${res.status}`);
+  const text = await res.text();
+  let body: (T & { error?: string }) | null = null;
+  if (text) {
+    try {
+      body = JSON.parse(text) as T & { error?: string };
+    } catch {
+      body = null;
+    }
   }
-  return body;
+  if (!res.ok) {
+    throw new Error(body?.error ?? `HTTP ${res.status}: ${text || res.statusText}`);
+  }
+  return (body ?? {}) as T;
 }
 
 export const api = {

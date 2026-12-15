@@ -17,7 +17,14 @@ export function createWsHub(): WsHub {
 
   return {
     attach(server) {
-      wss = new WebSocketServer({ server, path: '/ws' });
+      wss = new WebSocketServer({ noServer: true });
+      server.on('upgrade', (req, socket, head) => {
+        if (req.url === '/ws' && wss) {
+          wss.handleUpgrade(req, socket, head, (ws) => {
+            wss?.emit('connection', ws, req);
+          });
+        }
+      });
     },
     broadcast(type, payload) {
       if (!wss) return;

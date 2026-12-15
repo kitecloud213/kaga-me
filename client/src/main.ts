@@ -50,21 +50,28 @@ function showGlimmerModal(skill: { name: string; description: string }) {
 }
 
 async function refreshAll() {
-  const [uRes, rRes, pRes, cRes, eRes] = await Promise.all([
-    api.getUsers(),
-    api.getRooms(),
-    api.getProjects(),
-    api.getCharacter(activeUserId),
-    api.getEinkCard(activeUserId)
-  ]);
-  users = uRes.users;
-  rooms = rRes.rooms;
-  furniture = rRes.furniture;
-  furnitureMap = new Map(furniture.map((f) => [f.id, f]));
-  projects = pRes.projects;
-  charBundle = cRes;
-  einkCard = eRes;
-  renderApp();
+  try {
+    const [uRes, rRes, pRes, cRes, eRes] = await Promise.all([
+      api.getUsers(),
+      api.getRooms(),
+      api.getProjects(),
+      api.getCharacter(activeUserId),
+      api.getEinkCard(activeUserId)
+    ]);
+    users = uRes.users;
+    rooms = rRes.rooms;
+    furniture = rRes.furniture;
+    furnitureMap = new Map(furniture.map((f) => [f.id, f]));
+    projects = pRes.projects;
+    charBundle = cRes;
+    einkCard = eRes;
+    renderApp();
+  } catch (err) {
+    const root = document.getElementById('app');
+    if (root) {
+      root.innerHTML = `<div class="app-shell"><div class="rpg-window"><strong>⚠️ 載入失敗</strong><p>${(err as Error).message}</p></div></div>`;
+    }
+  }
 }
 
 async function executeCheckin(actionId: string, label?: string) {

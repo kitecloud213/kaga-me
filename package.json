@@ -4,9 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n server,client -c blue,green \"tsx watch server/src/index.ts\" \"vite\"",
-    "dev:server": "tsx watch server/src/index.ts",
-    "dev:client": "vite",
+    "dev": "tsx watch server/src/index.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run"
   },
