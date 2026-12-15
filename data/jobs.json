@@ -1,0 +1,62 @@
+[
+  {
+    "id": "apprentice",
+    "name": "見習旅人",
+    "title": "白山台新住民",
+    "color": "#4f86f7",
+    "passiveCategories": ["read", "workout", "craft", "work", "civic", "rest"],
+    "passiveBonus": 1.05,
+    "passiveDescription": "全行動經驗 +5%，初到加賀的萬能起點",
+    "unlockRequirements": { "stats": {}, "actionCounts": {} }
+  },
+  {
+    "id": "warrior",
+    "name": "戰士",
+    "title": "據點守護者",
+    "color": "#d94848",
+    "passiveCategories": ["workout", "work", "civic"],
+    "passiveBonus": 1.15,
+    "passiveDescription": "運動、工作與社群支援行動經驗 +15%",
+    "unlockRequirements": { "stats": { "str": 14 }, "actionCounts": { "workout": 2 } }
+  },
+  {
+    "id": "monk",
+    "name": "武道家",
+    "title": "體能破風者",
+    "color": "#e67e22",
+    "passiveCategories": ["workout"],
+    "passiveBonus": 1.25,
+    "passiveDescription": "重訓與有氧運動經驗 +25%，擅長高連擊突破",
+    "unlockRequirements": { "stats": { "str": 18 }, "actionCounts": { "workout": 4 } }
+  },
+  {
+    "id": "artisan",
+    "name": "工匠",
+    "title": "空間創作者",
+    "color": "#2ecc71",
+    "passiveCategories": ["craft", "work"],
+    "passiveBonus": 1.2,
+    "passiveDescription": "手作、模型、繪圖、寫作與空間整備經驗 +20%",
+    "unlockRequirements": { "stats": { "dex": 14 }, "actionCounts": { "craft": 2 } }
+  },
+  {
+    "id": "mage",
+    "name": "法師",
+    "title": "知識探索者",
+    "color": "#8e44ad",
+    "passiveCategories": ["read"],
+    "passiveBonus": 1.2,
+    "passiveDescription": "閱讀、筆記與專注研究行動經驗 +20%",
+    "unlockRequirements": { "stats": { "int": 14 }, "actionCounts": { "read": 2 } }
+  },
+  {
+    "id": "sage",
+    "name": "賢者",
+    "title": "加賀領地策士",
+    "color": "#f1c40f",
+    "passiveCategories": ["read", "civic", "work"],
+    "passiveBonus": 1.2,
+    "passiveDescription": "閱讀、討論與在地公共參與經驗 +20%",
+    "unlockRequirements": { "stats": { "int": 16, "rep": 25 }, "actionCounts": { "civic": 2 } }
+  }
+]

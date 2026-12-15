@@ -1,0 +1,29 @@
+[
+  {
+    "id": "proj-hakusandai-mvp",
+    "title": "白山台 8-112 數位鏡像建置",
+    "type": "生活實驗室",
+    "description": "完成 1F/2F 點陣平面圖、家具狀態同步與大電視 Kiosk 展示看板",
+    "progressPct": 65,
+    "status": "in_progress",
+    "linkedRoomId": "floor-1f"
+  },
+  {
+    "id": "proj-eink-guild-card",
+    "title": "E-Ink 冒險者公會卡硬體打樣",
+    "type": "硬體工作坊",
+    "description": "驗證 ESP32-S3 + 2.9 吋四灰階電子紙與據點 NFC 標籤感應",
+    "progressPct": 30,
+    "status": "in_progress",
+    "linkedRoomId": "floor-1f"
+  },
+  {
+    "id": "proj-kaga-civic-map",
+    "title": "加賀生活圈探索與公民提案準備",
+    "type": "在地共創",
+    "description": "收集白山台周邊合作店家、讀書會書單與地方政策視覺化資料",
+    "progressPct": 20,
+    "status": "planning",
+    "linkedRoomId": "floor-2f"
+  }
+]

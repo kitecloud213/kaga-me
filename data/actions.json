@@ -1,0 +1,79 @@
+[
+  {
+    "id": "act-read-book",
+    "name": "閱讀與筆記打卡",
+    "category": "read",
+    "sourceHint": "NFC 書架／2F 吧台角",
+    "baseExp": 40,
+    "hpDelta": -5,
+    "mpDelta": 5,
+    "statDeltas": { "int": 3, "rep": 1 },
+    "description": "閱讀書籍、整理筆記或於 2F 走廊吧台專注自學"
+  },
+  {
+    "id": "act-discussion",
+    "name": "生活實驗室討論／讀書會",
+    "category": "read",
+    "sourceHint": "1F 圓弧三角形餐桌",
+    "baseExp": 50,
+    "hpDelta": -5,
+    "mpDelta": -5,
+    "statDeltas": { "int": 3, "rep": 4 },
+    "description": "在餐桌或投影幕前進行專案討論、共學與觀點交流"
+  },
+  {
+    "id": "act-workout",
+    "name": "重訓／有氧運動",
+    "category": "workout",
+    "sourceHint": "白山台體能運動／外出慢跑",
+    "baseExp": 50,
+    "hpDelta": -15,
+    "mpDelta": 5,
+    "statDeltas": { "str": 4, "rep": 1 },
+    "description": "完成重訓、慢跑、單車或加賀周邊健走鍛鍊"
+  },
+  {
+    "id": "act-craft-model",
+    "name": "手作創作輸出（組鋼彈／畫圖／寫文／寫程式）",
+    "category": "craft",
+    "sourceHint": "書桌／工作區 NFC",
+    "baseExp": 45,
+    "hpDelta": -10,
+    "mpDelta": -5,
+    "statDeltas": { "dex": 4, "rep": 2 },
+    "description": "完成組裝模型、插畫、文章、料理烘焙或程式碼產出"
+  },
+  {
+    "id": "act-deep-work",
+    "name": "深度工作／工作坊實作",
+    "category": "work",
+    "sourceHint": "1F LDK 投影區／書桌",
+    "baseExp": 45,
+    "hpDelta": -10,
+    "mpDelta": -5,
+    "statDeltas": { "dex": 2, "int": 2, "rep": 3 },
+    "description": "推進個人專案或加賀生活實驗室工作坊任務"
+  },
+  {
+    "id": "act-civic-local",
+    "name": "在地探索與社群貢獻",
+    "category": "civic",
+    "sourceHint": "加賀在地店家／公共事務",
+    "baseExp": 40,
+    "hpDelta": -5,
+    "mpDelta": 0,
+    "statDeltas": { "int": 1, "rep": 6 },
+    "description": "拜訪加賀周邊店家、整理空間或參與在地組織活動"
+  },
+  {
+    "id": "act-rest-meal",
+    "name": "好好休息與飲食打卡",
+    "category": "rest",
+    "sourceHint": "1F 沙發／廚房餐廳",
+    "baseExp": 15,
+    "hpDelta": 35,
+    "mpDelta": 25,
+    "statDeltas": { "rep": 1 },
+    "description": "補足睡眠、享用料理或小憩，解除疲憊並回復 HP／MP"
+  }
+]

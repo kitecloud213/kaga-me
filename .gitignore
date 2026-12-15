@@ -18,6 +18,10 @@ build/
 .env
 .env.local
 
+# Local SQLite database & superpowers scratch
+data/kaga-me.sqlite*
+.superpowers/
+
 # Python
 __pycache__/
 *.py[cod]

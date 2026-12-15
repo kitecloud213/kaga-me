@@ -1,0 +1,22 @@
+{
+  "propertyName": "白山台據點（Hakusandai）",
+  "propertyAddress": "石川縣加賀市白山台 8-112",
+  "expBasePerLevel": 100,
+  "expGrowthPerLevel": 40,
+  "deviceMultiplier": 1.3,
+  "fatigueMultiplier": 0.8,
+  "focusBuffMultiplier": 1.5,
+  "focusBuffMpCost": 20,
+  "dailySoftCapCount": 3,
+  "softCapMultiplier": 0.25,
+  "dailyBaseHpRestore": 35,
+  "glimmerChance": 0.35,
+  "jobStarThresholds": [0, 80, 180, 320, 500, 720, 980, 1300],
+  "roomPublishReward": {
+    "dex": 2,
+    "rep": 5,
+    "exp": 20
+  },
+  "roomPublishCooldownMinutes": 10,
+  "roomPublishMaxDailyRewards": 3
+}

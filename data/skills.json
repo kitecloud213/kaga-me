@@ -1,0 +1,66 @@
+[
+  {
+    "id": "skill-warmup",
+    "name": "熱身達人",
+    "category": "workout",
+    "minStat": { "stat": "str", "value": 10 },
+    "description": "運動快速進入狀態，體能行動轉化更順暢",
+    "expBonus": 0.05
+  },
+  {
+    "id": "skill-combo-strike",
+    "name": "連擊破甲",
+    "category": "workout",
+    "minStat": { "stat": "str", "value": 15 },
+    "description": "SaGa 式體術奧義，連續鍛鍊爆發力大增",
+    "expBonus": 0.08
+  },
+  {
+    "id": "skill-god-hand",
+    "name": "神之手",
+    "category": "craft",
+    "minStat": { "stat": "dex", "value": 10 },
+    "description": "組模型、繪圖與手作產出精準度大幅提升",
+    "expBonus": 0.06
+  },
+  {
+    "id": "skill-space-architect",
+    "name": "空間魔術師",
+    "category": "craft",
+    "minStat": { "stat": "dex", "value": 14 },
+    "description": "調整白山台家具與房間格局時靈感湧現",
+    "expBonus": 0.08
+  },
+  {
+    "id": "skill-speed-notes",
+    "name": "精讀筆記",
+    "category": "read",
+    "minStat": { "stat": "int", "value": 10 },
+    "description": "在 2F 走廊吧台或餐桌閱讀時吸收效率提升",
+    "expBonus": 0.06
+  },
+  {
+    "id": "skill-knowledge-torrent",
+    "name": "知識洪流",
+    "category": "read",
+    "minStat": { "stat": "int", "value": 15 },
+    "description": "將大量閱讀融會貫通的高階魔法技能",
+    "expBonus": 0.08
+  },
+  {
+    "id": "skill-deep-flow",
+    "name": "心流延展",
+    "category": "work",
+    "minStat": { "stat": "int", "value": 11 },
+    "description": "深度工作與工作坊實作時維持高專注度",
+    "expBonus": 0.06
+  },
+  {
+    "id": "skill-kaga-beacon",
+    "name": "加賀共鳴",
+    "category": "civic",
+    "minStat": { "stat": "rep", "value": 15 },
+    "description": "串聯在地居民、店家與生活實驗室的領袖光環",
+    "expBonus": 0.08
+  }
+]

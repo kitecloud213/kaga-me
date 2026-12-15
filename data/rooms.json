@@ -1,0 +1,189 @@
+[
+  {
+    "id": "floor-1f",
+    "name": "白山台 1F（LDK・洋室・水回）",
+    "floor": "1F",
+    "widthTiles": 22,
+    "heightTiles": 16,
+    "layout": [
+      "####WWWWW######WW#####",
+      "#..........#,,#,,,#,,#",
+      "W..........#,,#,,,#,,#",
+      "W..........#D##,,,D,,#",
+      "#..........#..D,,,####",
+      "#..........#..########",
+      "W..........D..D......#",
+      "W.........##..#......W",
+      "W.........SS..#......W",
+      "#.........SS..#......W",
+      "#.........SS..#......#",
+      "#.........SS..#......#",
+      "#.........#...#......#",
+      "#.........#,,,#......#",
+      "#.........#,,,#......#",
+      "##WWWWWWW##DDD#WWWWW##"
+    ],
+    "zones": [
+      { "id": "room-1f-ldk", "name": "1F LDK（21.6帖）", "x": 1, "y": 1, "w": 10, "h": 14, "isPublic": true },
+      { "id": "room-1f-hall", "name": "1F 玄關・門廳", "x": 11, "y": 4, "w": 3, "h": 11, "isPublic": true },
+      { "id": "room-1f-bath", "name": "1F 洗衣間・浴室・廁所", "x": 12, "y": 1, "w": 9, "h": 4, "isPublic": true },
+      { "id": "room-1f-western", "name": "1F 洋室（10.7帖）", "x": 15, "y": 6, "w": 6, "h": 9, "isPublic": true }
+    ],
+    "nfcPoints": [
+      { "id": "nfc-ldk-table", "label": "餐桌討論點", "x": 5, "y": 5, "actionId": "act-discussion" },
+      { "id": "nfc-ldk-tv", "label": "大電視工作坊點", "x": 2, "y": 11, "actionId": "act-deep-work" },
+      { "id": "nfc-ldk-sofa", "label": "客廳休息點", "x": 7, "y": 12, "actionId": "act-rest-meal" },
+      { "id": "nfc-1f-desk", "label": "1F 洋室書桌", "x": 16, "y": 7, "actionId": "act-craft-model" }
+    ],
+    "presets": [
+      {
+        "id": "daily",
+        "name": "日常模式（1F 洋室黑色沙發）",
+        "placements": [
+          { "id": "p1-stove", "furnitureId": "gas-stove-3", "gridX": 1, "gridY": 1, "rotation": 0 },
+          { "id": "p1-kitchen", "furnitureId": "kitchen-counter-l", "gridX": 3, "gridY": 1, "rotation": 0 },
+          { "id": "p1-fridge", "furnitureId": "black-fridge-dyson", "gridX": 8, "gridY": 1, "rotation": 0 },
+          { "id": "p1-dreame", "furnitureId": "dreame-purifier", "gridX": 9, "gridY": 4, "rotation": 0 },
+          { "id": "p1-table", "furnitureId": "triangle-dining-table", "gridX": 4, "gridY": 5, "rotation": 0 },
+          { "id": "p1-bench", "furnitureId": "curved-bench", "gridX": 4, "gridY": 4, "rotation": 0 },
+          { "id": "p1-chair1", "furnitureId": "leather-chair", "gridX": 3, "gridY": 6, "rotation": 0 },
+          { "id": "p1-chair2", "furnitureId": "leather-chair", "gridX": 6, "gridY": 6, "rotation": 0 },
+          { "id": "p1-tv", "furnitureId": "tv-console", "gridX": 1, "gridY": 10, "rotation": 0 },
+          { "id": "p1-router", "furnitureId": "router-extinguisher", "gridX": 1, "gridY": 14, "rotation": 0 },
+          { "id": "p1-coffee", "furnitureId": "walnut-lift-table", "gridX": 4, "gridY": 11, "rotation": 0 },
+          { "id": "p1-sofa", "furnitureId": "camel-l-sofa", "gridX": 6, "gridY": 12, "rotation": 0 },
+          { "id": "p1-washer", "furnitureId": "washer-dryer", "gridX": 15, "gridY": 1, "rotation": 0 },
+          { "id": "p1-sink", "furnitureId": "vanity-sink", "gridX": 16, "gridY": 1, "rotation": 0 },
+          { "id": "p1-desk", "furnitureId": "oak-desk-swivel", "gridX": 15, "gridY": 6, "rotation": 0 },
+          { "id": "p1-night", "furnitureId": "nightstand-dark", "gridX": 17, "gridY": 6, "rotation": 0 },
+          { "id": "p1-bed", "furnitureId": "double-bed", "gridX": 19, "gridY": 6, "rotation": 0 },
+          { "id": "p1-bsofa", "furnitureId": "black-sofa", "gridX": 20, "gridY": 10, "rotation": 0 },
+          { "id": "p1-ctable", "furnitureId": "white-coffee-table", "gridX": 18, "gridY": 11, "rotation": 0 },
+          { "id": "p1-rack", "furnitureId": "coat-rack-mirror", "gridX": 15, "gridY": 12, "rotation": 0 }
+        ]
+      },
+      {
+        "id": "sofa_bed",
+        "name": "多人留宿模式（1F 洋室展開沙發床）",
+        "placements": [
+          { "id": "p1-stove", "furnitureId": "gas-stove-3", "gridX": 1, "gridY": 1, "rotation": 0 },
+          { "id": "p1-kitchen", "furnitureId": "kitchen-counter-l", "gridX": 3, "gridY": 1, "rotation": 0 },
+          { "id": "p1-fridge", "furnitureId": "black-fridge-dyson", "gridX": 8, "gridY": 1, "rotation": 0 },
+          { "id": "p1-dreame", "furnitureId": "dreame-purifier", "gridX": 9, "gridY": 4, "rotation": 0 },
+          { "id": "p1-table", "furnitureId": "triangle-dining-table", "gridX": 4, "gridY": 5, "rotation": 0 },
+          { "id": "p1-bench", "furnitureId": "curved-bench", "gridX": 4, "gridY": 4, "rotation": 0 },
+          { "id": "p1-chair1", "furnitureId": "leather-chair", "gridX": 3, "gridY": 6, "rotation": 0 },
+          { "id": "p1-chair2", "furnitureId": "leather-chair", "gridX": 6, "gridY": 6, "rotation": 0 },
+          { "id": "p1-tv", "furnitureId": "tv-console", "gridX": 1, "gridY": 10, "rotation": 0 },
+          { "id": "p1-router", "furnitureId": "router-extinguisher", "gridX": 1, "gridY": 14, "rotation": 0 },
+          { "id": "p1-coffee", "furnitureId": "walnut-lift-table", "gridX": 4, "gridY": 11, "rotation": 0 },
+          { "id": "p1-sofa", "furnitureId": "camel-l-sofa", "gridX": 6, "gridY": 12, "rotation": 0 },
+          { "id": "p1-washer", "furnitureId": "washer-dryer", "gridX": 15, "gridY": 1, "rotation": 0 },
+          { "id": "p1-sink", "furnitureId": "vanity-sink", "gridX": 16, "gridY": 1, "rotation": 0 },
+          { "id": "p1-desk", "furnitureId": "oak-desk-swivel", "gridX": 15, "gridY": 6, "rotation": 0 },
+          { "id": "p1-night", "furnitureId": "nightstand-dark", "gridX": 17, "gridY": 6, "rotation": 0 },
+          { "id": "p1-bed", "furnitureId": "double-bed", "gridX": 19, "gridY": 6, "rotation": 0 },
+          { "id": "p1-sofabed", "furnitureId": "black-sofa-bed", "gridX": 19, "gridY": 10, "rotation": 0 },
+          { "id": "p1-ctable", "furnitureId": "white-coffee-table", "gridX": 17, "gridY": 12, "rotation": 0 },
+          { "id": "p1-rack", "furnitureId": "coat-rack-mirror", "gridX": 15, "gridY": 12, "rotation": 0 }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "floor-2f",
+    "name": "白山台 2F（洋室 A・B・C・吧台走廊）",
+    "floor": "2F",
+    "widthTiles": 22,
+    "heightTiles": 16,
+    "layout": [
+      "###WWW################",
+      "#.......#,.,,#,#.....#",
+      "W.......#,.,,#,#.....#",
+      "W.......#,.,,#,#.....W",
+      "W.......###D##D#.....W",
+      "#.......#.....#......#",
+      "#.......D.....D......#",
+      "#########D....#......#",
+      "#.........#SS.#......#",
+      "W.........#SS.#......#",
+      "W.........#SS.#......#",
+      "W.........#SS.#......#",
+      "#.........#...##WWWW##",
+      "#.........#...#       ",
+      "#.........#...#       ",
+      "##WWWWW####WWW#       "
+    ],
+    "zones": [
+      { "id": "room-2f-b", "name": "2F 洋室 B（左上 8帖）", "x": 1, "y": 1, "w": 7, "h": 6, "isPublic": true },
+      { "id": "room-2f-c", "name": "2F 洋室 C（左下 10.7帖）", "x": 1, "y": 8, "w": 9, "h": 7, "isPublic": true },
+      { "id": "room-2f-a", "name": "2F 洋室 A（右側 10.7帖）", "x": 15, "y": 1, "w": 6, "h": 11, "isPublic": true },
+      { "id": "room-2f-hall", "name": "2F 走廊吧台・淋浴・洗面", "x": 9, "y": 1, "w": 5, "h": 14, "isPublic": true }
+    ],
+    "nfcPoints": [
+      { "id": "nfc-2f-bar", "label": "2F 走廊吧台閱讀角", "x": 12, "y": 13, "actionId": "act-read-book" },
+      { "id": "nfc-2f-c-table", "label": "洋室 C 工業風方桌", "x": 7, "y": 10, "actionId": "act-craft-model" },
+      { "id": "nfc-2f-a-desk", "label": "洋室 A 專注書桌", "x": 16, "y": 10, "actionId": "act-read-book" }
+    ],
+    "presets": [
+      {
+        "id": "open",
+        "name": "拉門收合（開放雙床模式）",
+        "placements": [
+          { "id": "p2-b-bed", "furnitureId": "single-bed-navy", "gridX": 1, "gridY": 1, "rotation": 0 },
+          { "id": "p2-b-desk", "furnitureId": "white-compact-desk", "gridX": 1, "gridY": 6, "rotation": 0 },
+          { "id": "p2-b-sofa", "furnitureId": "grey-sofa-ottoman", "gridX": 4, "gridY": 6, "rotation": 0 },
+          { "id": "p2-c-bed1", "furnitureId": "single-bed-navy", "gridX": 1, "gridY": 8, "rotation": 90 },
+          { "id": "p2-c-div-open", "furnitureId": "accordion-divider-open", "gridX": 1, "gridY": 11, "rotation": 0 },
+          { "id": "p2-c-bed2", "furnitureId": "single-bed-navy", "gridX": 1, "gridY": 12, "rotation": 90 },
+          { "id": "p2-c-table", "furnitureId": "industrial-table-set", "gridX": 7, "gridY": 9, "rotation": 0 },
+          { "id": "p2-c-shelf", "furnitureId": "industrial-shelf", "gridX": 7, "gridY": 13, "rotation": 0 },
+          { "id": "p2-c-purifier", "furnitureId": "sharp-purifier", "gridX": 6, "gridY": 14, "rotation": 0 },
+          { "id": "p2-a-shelf", "furnitureId": "wood-shelf-3", "gridX": 15, "gridY": 1, "rotation": 0 },
+          { "id": "p2-a-desk1", "furnitureId": "white-compact-desk", "gridX": 16, "gridY": 1, "rotation": 0 },
+          { "id": "p2-a-bed1", "furnitureId": "single-bed-navy", "gridX": 19, "gridY": 2, "rotation": 0 },
+          { "id": "p2-a-div-open", "furnitureId": "accordion-divider-open", "gridX": 20, "gridY": 6, "rotation": 0 },
+          { "id": "p2-a-bed2", "furnitureId": "single-bed-navy", "gridX": 19, "gridY": 7, "rotation": 0 },
+          { "id": "p2-a-desk2", "furnitureId": "white-compact-desk", "gridX": 16, "gridY": 10, "rotation": 0 },
+          { "id": "p2-a-purifier", "furnitureId": "sharp-purifier", "gridX": 15, "gridY": 10, "rotation": 0 },
+          { "id": "p2-hall-sink", "furnitureId": "vanity-sink", "gridX": 10, "gridY": 1, "rotation": 0 },
+          { "id": "p2-hall-cart", "furnitureId": "rattan-cart", "gridX": 11, "gridY": 1, "rotation": 0 },
+          { "id": "p2-hall-bar", "furnitureId": "hallway-bar-counter", "gridX": 11, "gridY": 14, "rotation": 0 }
+        ]
+      },
+      {
+        "id": "partitioned",
+        "name": "拉門拉起（A・C 獨立單人隔間模式）",
+        "placements": [
+          { "id": "p2-b-bed", "furnitureId": "single-bed-navy", "gridX": 1, "gridY": 1, "rotation": 0 },
+          { "id": "p2-b-desk", "furnitureId": "white-compact-desk", "gridX": 1, "gridY": 6, "rotation": 0 },
+          { "id": "p2-b-sofa", "furnitureId": "grey-sofa-ottoman", "gridX": 4, "gridY": 6, "rotation": 0 },
+          { "id": "p2-c-bed1", "furnitureId": "single-bed-navy", "gridX": 1, "gridY": 8, "rotation": 90 },
+          { "id": "p2-c-div1", "furnitureId": "accordion-divider-closed", "gridX": 1, "gridY": 11, "rotation": 0 },
+          { "id": "p2-c-div2", "furnitureId": "accordion-divider-closed", "gridX": 2, "gridY": 11, "rotation": 0 },
+          { "id": "p2-c-div3", "furnitureId": "accordion-divider-closed", "gridX": 3, "gridY": 11, "rotation": 0 },
+          { "id": "p2-c-div4", "furnitureId": "accordion-divider-closed", "gridX": 4, "gridY": 11, "rotation": 0 },
+          { "id": "p2-c-bed2", "furnitureId": "single-bed-navy", "gridX": 1, "gridY": 12, "rotation": 90 },
+          { "id": "p2-c-table", "furnitureId": "industrial-table-set", "gridX": 7, "gridY": 9, "rotation": 0 },
+          { "id": "p2-c-shelf", "furnitureId": "industrial-shelf", "gridX": 7, "gridY": 13, "rotation": 0 },
+          { "id": "p2-c-purifier", "furnitureId": "sharp-purifier", "gridX": 6, "gridY": 14, "rotation": 0 },
+          { "id": "p2-a-shelf", "furnitureId": "wood-shelf-3", "gridX": 15, "gridY": 1, "rotation": 0 },
+          { "id": "p2-a-desk1", "furnitureId": "white-compact-desk", "gridX": 16, "gridY": 1, "rotation": 0 },
+          { "id": "p2-a-bed1", "furnitureId": "single-bed-navy", "gridX": 19, "gridY": 2, "rotation": 0 },
+          { "id": "p2-a-div1", "furnitureId": "accordion-divider-closed", "gridX": 17, "gridY": 6, "rotation": 0 },
+          { "id": "p2-a-div2", "furnitureId": "accordion-divider-closed", "gridX": 18, "gridY": 6, "rotation": 0 },
+          { "id": "p2-a-div3", "furnitureId": "accordion-divider-closed", "gridX": 19, "gridY": 6, "rotation": 0 },
+          { "id": "p2-a-div4", "furnitureId": "accordion-divider-closed", "gridX": 20, "gridY": 6, "rotation": 0 },
+          { "id": "p2-a-div5", "furnitureId": "accordion-divider-closed", "gridX": 17, "gridY": 5, "rotation": 0 },
+          { "id": "p2-a-div6", "furnitureId": "accordion-divider-closed", "gridX": 17, "gridY": 4, "rotation": 0 },
+          { "id": "p2-a-bed2", "furnitureId": "single-bed-navy", "gridX": 19, "gridY": 7, "rotation": 0 },
+          { "id": "p2-a-desk2", "furnitureId": "white-compact-desk", "gridX": 16, "gridY": 10, "rotation": 0 },
+          { "id": "p2-a-purifier", "furnitureId": "sharp-purifier", "gridX": 15, "gridY": 10, "rotation": 0 },
+          { "id": "p2-hall-sink", "furnitureId": "vanity-sink", "gridX": 10, "gridY": 1, "rotation": 0 },
+          { "id": "p2-hall-cart", "furnitureId": "rattan-cart", "gridX": 11, "gridY": 1, "rotation": 0 },
+          { "id": "p2-hall-bar", "furnitureId": "hallway-bar-counter", "gridX": 11, "gridY": 14, "rotation": 0 }
+        ]
+      }
+    ]
+  }
+]
