@@ -13,7 +13,7 @@ type TabKey = 'map' | 'editor' | 'character' | 'eink' | 'projects';
 let activeTab: TabKey = 'map';
 let activeFloorId = 'floor-1f';
 let activeUserId = 'zero';
-let kioskMode = false;
+let kioskMode = new URLSearchParams(location.search).get('kiosk') === '1';
 
 let users: UserSummary[] = [];
 let rooms: RoomState[] = [];
@@ -155,6 +155,10 @@ function renderApp() {
   root.querySelector<HTMLButtonElement>('#btn-kiosk')!.onclick = () => {
     kioskMode = !kioskMode;
     if (kioskMode) activeTab = 'map';
+    const url = new URL(location.href);
+    if (kioskMode) url.searchParams.set('kiosk', '1');
+    else url.searchParams.delete('kiosk');
+    history.replaceState(null, '', url);
     renderApp();
   };
   root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((btn) => {
@@ -248,7 +252,11 @@ function renderApp() {
 
 connectWs({
   onEvent: () => void refreshAll(),
-  onReconnect: () => void refreshAll()
+  onReconnect: () => {
+    // 斷線常常是因為部署了新版。Kiosk 沒有人能手動重新整理，所以整頁重載以換上新的前端
+    if (kioskMode) location.reload();
+    else void refreshAll();
+  }
 });
 
 void refreshAll();
