@@ -75,8 +75,10 @@ async function refreshAll() {
     charBundle = cRes;
     einkCard = eRes;
     renderApp();
-    for (const room of takeOutdatedDrafts(editorSession, rooms)) {
-      showToast(`⚠️ 其他人已更新「${room.name}」，你尚未發布的擺設若現在發布會覆蓋對方的版本`);
+    const outdated = takeOutdatedDrafts(editorSession, rooms);
+    if (outdated.length > 0) {
+      const names = outdated.map((room) => `「${room.name}」`).join('、');
+      showToast(`⚠️ 其他人已更新${names}，你尚未發布的擺設若現在發布會覆蓋對方的版本`);
     }
   } catch (err) {
     console.error('[kaga-me] refresh failed', err);
@@ -160,6 +162,7 @@ function renderApp() {
 
   root.querySelector<HTMLSelectElement>('#user-select')!.onchange = (e) => {
     activeUserId = (e.target as HTMLSelectElement).value;
+    editorSession.drafts.clear(); // 草稿屬於原本的使用者，不能用新身分發布
     void refreshAll();
   };
   root.querySelector<HTMLButtonElement>('#btn-kiosk')!.onclick = () => {
