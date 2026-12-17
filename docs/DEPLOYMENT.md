@@ -112,14 +112,16 @@ tailscale serve status
 
 ### 6. Kiosk（只有 iMac 要顯示畫面時才需要）
 
-1. 取得擁有者同意後，把 `kaga` 設為自動登入（FileVault 開啟時無法使用）。
+1. 新增一個**一般**（非管理者）帳號 `kiosk`，取得擁有者同意後設為自動登入（FileVault 開啟時無法使用）。**不要讓 `kaga` 自動登入**：它是管理者，也擁有資料庫，現場任何人退出 Chrome 就能接手。後端是系統服務，不需要 `kaga` 登入。
 2. 讓螢幕不休眠：`sudo pmset -a displaysleep 0`
-3. 安裝 Google Chrome，建立 `/Users/kaga/kiosk.command`，執行 `chmod +x` 後加到「登入項目」：
+3. 安裝 Google Chrome。登入 `kiosk` 帳號，建立 `/Users/kiosk/kiosk.command`，執行 `chmod +x` 後加到該帳號的「登入項目」：
    ```bash
    #!/bin/bash
    until curl -fs http://127.0.0.1:5173/api/health >/dev/null; do sleep 1; done
    open -na "Google Chrome" --args --kiosk "http://localhost:5173/?kiosk=1"
    ```
+
+系統沒有登入功能，所以能碰到 iMac 鍵盤滑鼠的人，仍可在網站上以任何角色操作。只需要展示時，請把鍵盤滑鼠收起來。
 
 網址帶 `?kiosk=1` 會直接進入大螢幕模式。後端重啟或更新後，畫面會自動重新載入。
 
