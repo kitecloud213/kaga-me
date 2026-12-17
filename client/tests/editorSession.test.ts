@@ -49,6 +49,14 @@ describe('editorSession', () => {
     expect(placementsFor(session, room())).toEqual([item('published')]);
   });
 
+  it('publishes the current placements when nothing was edited', async () => {
+    const session = createEditorSession();
+    expect(session.eraseMode).toBe(false);
+    let sent: RoomPlacement[] = [];
+    await publishDraft(session, room(), async (p) => void (sent = p));
+    expect(sent).toEqual([item('published')]);
+  });
+
   it('keeps edits made while a publish is in flight', async () => {
     const session = createEditorSession();
     editPlacements(session, room(), [item('first')]);

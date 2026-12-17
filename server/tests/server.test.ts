@@ -1,3 +1,4 @@
+import { networkInterfaces } from 'node:os';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { startServer, type RunningServer } from '../src/server';
@@ -16,6 +17,10 @@ function nextMessage(ws: WebSocket): Promise<{ type: string; payload: unknown }>
     ws.once('error', reject);
   });
 }
+
+const lanAddress = Object.values(networkInterfaces())
+  .flat()
+  .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
 
 describe.each([
   { mode: 'dev（Vite middleware）', dev: true },
@@ -44,5 +49,17 @@ describe.each([
       payload: { projectId: 'proj-hakusandai-mvp' }
     });
     expect(ws.readyState).toBe(WebSocket.OPEN);
+  });
+
+  it('serves client source only in dev mode', async () => {
+    running = await startServer({ port: 0, dbPath: ':memory:', dev, hmr: false });
+    const res = await fetch(`http://127.0.0.1:${running.port}/src/main.ts`);
+    expect(res.status).toBe(dev ? 200 : 404);
+  });
+
+  // 系統沒有登入機制，直接開放區網等於讓同一個 Wi-Fi 的人都能修改資料
+  it.skipIf(!lanAddress)('is not reachable through the LAN address', async () => {
+    running = await startServer({ port: 0, dbPath: ':memory:', dev, hmr: false });
+    await expect(fetch(`http://${lanAddress}:${running.port}/api/health`)).rejects.toThrow();
   });
 });

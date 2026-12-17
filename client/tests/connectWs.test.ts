@@ -41,6 +41,12 @@ describe('connectWs', () => {
     expect(onReconnect).not.toHaveBeenCalled();
   });
 
+  it('uses ws:// on plain http pages such as the on-site kiosk', () => {
+    vi.stubGlobal('location', { protocol: 'http:', host: 'localhost:5173' });
+    connectWs({ onEvent: vi.fn(), onReconnect: vi.fn() });
+    expect(latest().url).toBe('ws://localhost:5173/ws');
+  });
+
   it('backs off 1s, 2s, 4s … up to 30s, then resyncs and resets once connected', () => {
     const onReconnect = vi.fn();
     connectWs({ onEvent: vi.fn(), onReconnect });
