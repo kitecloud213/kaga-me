@@ -33,16 +33,19 @@ export function discardDraft(session: EditorSession, roomId: string): void {
   session.drafts.delete(roomId);
 }
 
-/** 儲存成功才清除草稿；儲存期間又有新的編輯時，保留較新的草稿。 */
-export async function publishDraft<T>(
+/** 儲存成功才清除草稿；儲存期間又有新的編輯時，保留較新的草稿，並改以剛發布的版本為基準。 */
+export async function publishDraft<T extends { room: RoomState }>(
   session: EditorSession,
   room: RoomState,
   save: (placements: RoomPlacement[]) => Promise<T>
 ): Promise<T> {
   const placements = placementsFor(session, room);
   const result = await save(placements);
-  if (session.drafts.get(room.id)?.placements === placements) {
+  const draft = session.drafts.get(room.id);
+  if (draft?.placements === placements) {
     discardDraft(session, room.id);
+  } else if (draft) {
+    draft.baseUpdatedAt = result.room.updatedAt;
   }
   return result;
 }

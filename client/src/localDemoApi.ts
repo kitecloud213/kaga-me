@@ -290,7 +290,7 @@ export function createLocalDemoApi(storage: Storage = window.localStorage, rng =
         rep: bundle.character.rep,
         buffLabel:
           bundle.character.statusState === 'fatigued'
-            ? '疲憊中 (0.8x)'
+            ? `疲憊中 (${config.fatigueMultiplier}x)`
             : bundle.character.focusBuffCharges > 0
               ? `心流結界 ×${bundle.character.focusBuffCharges}`
               : '狀態良好',

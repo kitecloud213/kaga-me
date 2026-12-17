@@ -44,7 +44,10 @@ describe('editorSession', () => {
     expect(placementsFor(session, room())).toEqual([item('draft')]);
 
     let sent: RoomPlacement[] = [];
-    await publishDraft(session, room(), async (p) => void (sent = p));
+    await publishDraft(session, room(), async (p) => {
+      sent = p;
+      return { room: room({ updatedAt: 'v2' }) };
+    });
     expect(sent).toEqual([item('draft')]);
     expect(placementsFor(session, room())).toEqual([item('published')]);
   });
@@ -53,15 +56,26 @@ describe('editorSession', () => {
     const session = createEditorSession();
     expect(session.eraseMode).toBe(false);
     let sent: RoomPlacement[] = [];
-    await publishDraft(session, room(), async (p) => void (sent = p));
+    await publishDraft(session, room(), async (p) => {
+      sent = p;
+      return { room: room({ updatedAt: 'v2' }) };
+    });
     expect(sent).toEqual([item('published')]);
   });
 
   it('keeps edits made while a publish is in flight', async () => {
     const session = createEditorSession();
     editPlacements(session, room(), [item('first')]);
-    await publishDraft(session, room(), async () => editPlacements(session, room(), [item('second')]));
-    expect(placementsFor(session, room())).toEqual([item('second')]);
+    const published = room({ updatedAt: 'v2' });
+    await publishDraft(session, room(), async () => {
+      editPlacements(session, room(), [item('second')]);
+      return { room: published };
+    });
+    expect(placementsFor(session, published)).toEqual([item('second')]);
+
+    // 自己剛發布的版本不算「其他人已更新」，之後別人再發布才算
+    expect(takeOutdatedDrafts(session, [published])).toEqual([]);
+    expect(takeOutdatedDrafts(session, [room({ updatedAt: 'v3' })])).toHaveLength(1);
   });
 
   it('reports a draft as outdated once per newer published version', () => {
