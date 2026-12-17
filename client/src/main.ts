@@ -24,6 +24,9 @@ let charBundle: CharacterBundleResponse | null = null;
 let einkCard: EinkCardPayload | null = null;
 let cleanupView: (() => void) | null = null;
 const editorSession = createEditorSession();
+const REFRESH_RETRY_MS = 3000;
+let refreshSeq = 0;
+let refreshRetryTimer: number | undefined;
 
 function showToast(message: string) {
   const existing = document.querySelector('.toast');
@@ -52,6 +55,9 @@ function showGlimmerModal(skill: { name: string; description: string }) {
 }
 
 async function refreshAll() {
+  refreshSeq += 1;
+  const seq = refreshSeq;
+  window.clearTimeout(refreshRetryTimer);
   try {
     const [uRes, rRes, pRes, cRes, eRes] = await Promise.all([
       api.getUsers(),
@@ -60,6 +66,7 @@ async function refreshAll() {
       api.getCharacter(activeUserId),
       api.getEinkCard(activeUserId)
     ]);
+    if (seq !== refreshSeq) return; // 已有更新的請求，不讓較慢的舊回應蓋掉新資料
     users = uRes.users;
     rooms = rRes.rooms;
     furniture = rRes.furniture;
@@ -73,6 +80,9 @@ async function refreshAll() {
     }
   } catch (err) {
     console.error('[kaga-me] refresh failed', err);
+    if (seq !== refreshSeq) return;
+    // 必須重試到成功為止：漏掉的更新可能是「把房間設為私人」
+    refreshRetryTimer = window.setTimeout(() => void refreshAll(), REFRESH_RETRY_MS);
     if (charBundle) {
       // 已有畫面時保留舊資料，避免一次抓取失敗就讓整個畫面（例如無人看管的 Kiosk）消失
       showToast(`⚠️ 資料更新失敗，畫面可能不是最新：${(err as Error).message}`);
