@@ -17,7 +17,7 @@
 - `server/src/routes/projects.ts` — 生活實驗室專案查詢與進度更新 API
 - `server/src/routes/eink.ts` — `296×128` E-Ink 公會卡資料輸出 API
 - `server/src/app.ts` / `server/src/index.ts` — Express App 工廠與 HTTP+WS 啟動入口
-- `client/src/api.ts` — 前端 REST ＋ WebSocket 封裝
+- `client/src/api.ts` / `client/src/localDemoApi.ts` — 前端 REST＋WS 封裝，以及 GitHub Pages 靜態展示版 `localStorage` 轉接層
 - `client/src/pixel/palette.ts` — SFC 16-bit 色盤與 E-Ink 四灰階色盤
 - `client/src/pixel/gridHelpers.ts` — 旋轉尺寸計算、碰撞格網與家具放置合法性檢查
 - `client/src/pixel/tileRenderer.ts` — 白山台 1F/2F 地圖與實拍家具像素繪製

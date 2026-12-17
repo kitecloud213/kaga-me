@@ -1,3 +1,4 @@
+import { createLocalDemoApi } from './localDemoApi';
 import type {
   CharacterBundleResponse,
   EinkCardPayload,
@@ -28,7 +29,9 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (body ?? {}) as T;
 }
 
-export const api = {
+const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === 'true';
+
+const remoteApi = {
   getUsers: () => fetchJson<{ users: UserSummary[] }>('/api/users'),
   getCharacter: (userId: string) => fetchJson<CharacterBundleResponse>(`/api/characters/${userId}`),
   activateFocus: (userId: string) =>
@@ -92,7 +95,12 @@ export const api = {
   getEinkCard: (userId: string) => fetchJson<EinkCardPayload>(`/api/eink/${userId}/card`)
 };
 
+export const api = IS_STATIC_DEMO ? createLocalDemoApi() : remoteApi;
+
 export function connectWs(onEvent: (evt: { type: string; payload: unknown }) => void): () => void {
+  if (IS_STATIC_DEMO) {
+    return () => {};
+  }
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const ws = new WebSocket(`${proto}//${location.host}/ws`);
   ws.addEventListener('message', (e) => {

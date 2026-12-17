@@ -5,15 +5,18 @@
 
 `kaga-me` 結合 **Kaga × Me** 與日文 **「鏡（かがみ）」** 諧音，以 SFC 時代 16-bit 點陣像素美學（致敬《勇者鬥惡龍 6》表裡鏡世界與達瑪神殿轉職、《復活邪神 SaGa》自由成長與閃燈泡領悟）將現實日常行動轉化為角色成長與城鎮演進。
 
-## 快速啟動（Phase 1 Web 主機 MVP）
+## 線上試玩連結（GitHub Pages）
+
+👉 **https://zero8903054.github.io/kaga-me/**（靜態展示版，資料存於各自瀏覽器 `localStorage`，支援完整 1F/2F 地圖、房間編輯器、RPG 打卡、E-Ink 公會卡預覽與專案看板）
+
+## 快速啟動（Phase 1 Web 主機 MVP，含本機 SQLite ＋ WebSocket）
 
 ```bash
 npm install
 npm run dev
 ```
 
-- 前端介面：`http://localhost:5173`（含白山台 1F／2F 點陣地圖、半自動房間編輯器、RPG 打卡、296×128 E-Ink 公會卡預覽、生活實驗室專案看板、Kiosk 全螢幕展示）
-- 後端 API ＋ WebSocket：`http://localhost:3001`（本機 SQLite `data/kaga-me.sqlite`）
+- 單一入口：`http://localhost:5173`（整合 Vite 前端、Express `/api`、WebSocket `/ws` 與本機 SQLite `data/kaga-me.sqlite`）
 - 執行測試：`npm test`
 
 ## 企劃與規格文件
