@@ -65,7 +65,7 @@ export function mountMapView(
       <div class="card-list">
         <div class="rpg-window">
           <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
-            <img src="/assets/hakusandai-exterior.png" alt="白山台外觀" class="brand-emblem" style="width:68px;height:68px;" />
+            <img src="${import.meta.env.BASE_URL}assets/hakusandai-exterior.png" alt="白山台外觀" class="brand-emblem" style="width:68px;height:68px;" />
             <div>
               <div style="font-weight:800;color:#facc15;">白山台據點</div>
               <div style="font-size:0.8rem;color:#cbd5e1;">石川縣加賀市白山台 8-112</div>

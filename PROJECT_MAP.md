@@ -21,7 +21,7 @@
 - `server/src/server.ts` / `server/src/index.ts` — 組裝並啟動 HTTP＋WS＋前端（`startServer`）／讀取環境變數的入口
 - `scripts/backup.ts` — 線上備份 SQLite，保留 14 天
 - `deploy/macos/` — iMac 的 launchd 服務設定與更新腳本
-- `client/src/api.ts` — 前端 REST ＋ WebSocket 封裝（斷線自動重連）
+- `client/src/api.ts` / `client/src/localDemoApi.ts` — 前端 REST＋WS 封裝（斷線自動重連），以及 GitHub Pages 靜態展示版 `localStorage` 轉接層
 - `client/src/editorSession.ts` — 房間編輯器的草稿與工具狀態，重畫時保留
 - `client/src/pixel/palette.ts` — SFC 16-bit 色盤與 E-Ink 四灰階色盤
 - `client/src/pixel/gridHelpers.ts` — 旋轉尺寸計算、碰撞格網與家具放置合法性檢查

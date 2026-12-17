@@ -125,7 +125,7 @@ function renderApp() {
     <div class="app-shell">
       <div class="rpg-window topbar">
         <div class="brand-box">
-          <img src="/assets/hakusandai-exterior.png" class="brand-emblem" alt="kaga-me 白山台" />
+          <img src="${import.meta.env.BASE_URL}assets/hakusandai-exterior.png" class="brand-emblem" alt="kaga-me 白山台" />
           <div>
             <div class="brand-title">kaga-me｜加賀・鏡之現實世界模擬器</div>
             <div class="brand-sub">白山台據點（石川縣加賀市白山台 8-112）· SFC 16-bit × E-Ink 公會卡</div>

@@ -83,7 +83,7 @@ sudo installer -pkg "$PKG" -target /
 ### 4. 安裝程式與服務
 
 ```bash
-git clone https://github.com/kitecloud213/kaga-me.git /Users/kaga/kaga-me
+git clone https://github.com/zero8903054/kaga-me.git /Users/kaga/kaga-me
 mkdir -p /Users/kaga/kaga-me-data/logs && chmod 700 /Users/kaga/kaga-me-data
 cd /Users/kaga/kaga-me && npm ci && npm run build
 

@@ -1,3 +1,4 @@
+import { createLocalDemoApi } from './localDemoApi';
 import type {
   ApplyPresetRequest,
   ApplyPresetResponse,
@@ -41,7 +42,9 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (body ?? {}) as T;
 }
 
-export const api = {
+const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === 'true';
+
+const remoteApi = {
   getUsers: () => fetchJson<UsersResponse>('/api/users'),
   getCharacter: (userId: string) => fetchJson<CharacterBundleResponse>(`/api/characters/${userId}`),
   activateFocus: (userId: string) =>
@@ -81,6 +84,9 @@ export const api = {
   getEinkCard: (userId: string) => fetchJson<EinkCardPayload>(`/api/eink/${userId}/card`)
 };
 
+// 標註型別，讓靜態展示版的回應也必須符合同一份 API 契約
+export const api: typeof remoteApi = IS_STATIC_DEMO ? createLocalDemoApi() : remoteApi;
+
 const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 30000;
 
@@ -89,6 +95,9 @@ export function connectWs(handlers: {
   onEvent: (evt: WsEvent) => void;
   onReconnect: () => void;
 }): () => void {
+  if (IS_STATIC_DEMO) {
+    return () => {};
+  }
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const url = `${proto}//${location.host}/ws`;
   let ws: WebSocket;
