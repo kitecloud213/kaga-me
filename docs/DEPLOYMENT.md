@@ -157,7 +157,7 @@ tailscale serve status
 /Users/kaga/kaga-me/deploy/macos/update.sh
 ```
 
-依序執行備份、拉新版、安裝、建置、重啟與健康檢查，任一步失敗就停止並印出退版指令。若 `deploy/macos/*.plist` 有變更，要重做「安裝程式與服務」中複製 plist 的步驟，並先執行 `sudo launchctl bootout system/<服務名稱>`。
+依序執行備份、拉新版、安裝、建置、重啟與健康檢查，任一步失敗就停止並印出退版指令。重啟前會要求輸入 `kaga` 的密碼。更新期間打卡或發布可能失敗，請挑沒人使用的時段。若 `deploy/macos/*.plist` 有變更，要重做「安裝程式與服務」中複製 plist 的步驟，並先執行 `sudo launchctl bootout system/<服務名稱>`。
 
 ### 退版
 
@@ -186,6 +186,10 @@ sudo launchctl kickstart -k system/me.kaga.server
    FILE=kaga-me-YYYYMMDD-HHMMSS.sqlite
    OLD=replaced-$(date +%Y%m%d-%H%M%S)
    ls "backups/$FILE" && mkdir "$OLD" && mv kaga-me.sqlite* "$OLD"/ && cp "backups/$FILE" kaga-me.sqlite && echo 還原完成
+   ```
+   如果資料庫已經移走，卻沒有看到「還原完成」，先把它搬回來再重試：
+   ```bash
+   mv "$OLD"/kaga-me.sqlite* .
    ```
 3. **看到「還原完成」才啟動服務**，否則會建立一個全新的空白資料庫：
    ```bash

@@ -41,13 +41,13 @@ export async function backupDatabase(opts: {
   now?: Date;
 }): Promise<{ file: string; removed: string[] }> {
   const { dbPath, backupDir, now = new Date() } = opts;
-  fs.mkdirSync(backupDir, { recursive: true });
   const file = path.join(backupDir, fileNameFor(now));
   const partial = `${file}.partial`;
 
   // readOnly：路徑設錯時直接失敗，而不是建立並備份一個空資料庫
   const source = new DatabaseSync(dbPath, { readOnly: true, timeout: 5000 });
   try {
+    fs.mkdirSync(backupDir, { recursive: true });
     await backup(source, partial);
     assertHealthy(partial);
     fs.renameSync(partial, file);
@@ -67,8 +67,8 @@ export async function backupDatabase(opts: {
 
 // realpath：經由 symlink 執行時，argv 與模組路徑不同，不處理會什麼都沒做卻回報成功
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const dbPath = path.resolve(process.env.KAGA_DB_PATH ?? 'data/kaga-me.sqlite');
-  const backupDir = path.resolve(process.env.KAGA_BACKUP_DIR ?? path.join(path.dirname(dbPath), 'backups'));
+  const dbPath = path.resolve(process.env.KAGA_DB_PATH || 'data/kaga-me.sqlite');
+  const backupDir = path.resolve(process.env.KAGA_BACKUP_DIR || path.join(path.dirname(dbPath), 'backups'));
   const { file, removed } = await backupDatabase({ dbPath, backupDir });
   console.log(`[backup] ${new Date().toISOString()} 已備份到 ${file}，清除 ${removed.length} 份舊備份`);
 }

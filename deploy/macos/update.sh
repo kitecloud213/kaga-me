@@ -33,8 +33,8 @@ main() {
   # 第一次更新時記下安裝的版本。之後即使更新失敗、HEAD 停在壞版本，仍退得回正常版本
   git rev-parse --verify --quiet "$LAST_GOOD_REF" >/dev/null || git update-ref "$LAST_GOOD_REF" HEAD
   PREVIOUS="$(git rev-parse --short "$LAST_GOOD_REF")"
-  # 先取得 sudo 權限，避免建置完才因為密碼錯誤而停在新舊交錯的狀態
-  sudo -v
+  # 清掉先前的 sudo 授權，不讓 npm 套件的安裝腳本在 sudo 已解鎖時執行。只有重啟那一步才要求密碼
+  sudo -k
   trap rollback_hint ERR
 
   echo "→ 備份資料庫"
@@ -56,7 +56,7 @@ main() {
     fi
     sleep 1
   done
-  echo "✗ 服務 30 秒內沒有回應，請查看 /Users/kaga/kaga-me-data/logs/server.log" >&2
+  echo "✗ 服務沒有回應，請查看 /Users/kaga/kaga-me-data/logs/server.log" >&2
   rollback_hint
   exit 1
 }

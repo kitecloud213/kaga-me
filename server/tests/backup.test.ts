@@ -50,6 +50,9 @@ describe('backupDatabase', () => {
   });
 
   it('fails without creating files or pruning when the source is missing or corrupt', async () => {
+    await expect(backupDatabase({ dbPath, backupDir })).rejects.toThrow();
+    expect(fs.existsSync(backupDir)).toBe(false);
+
     fs.mkdirSync(backupDir);
     const old = 'kaga-me-20200101-000000.sqlite';
     fs.writeFileSync(path.join(backupDir, old), 'x');
