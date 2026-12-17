@@ -72,6 +72,12 @@ async function refreshAll() {
       showToast(`⚠️ 其他人已更新「${room.name}」，你尚未發布的擺設若現在發布會覆蓋對方的版本`);
     }
   } catch (err) {
+    console.error('[kaga-me] refresh failed', err);
+    if (charBundle) {
+      // 已有畫面時保留舊資料，避免一次抓取失敗就讓整個畫面（例如無人看管的 Kiosk）消失
+      showToast(`⚠️ 資料更新失敗，畫面可能不是最新：${(err as Error).message}`);
+      return;
+    }
     const root = document.getElementById('app');
     if (root) {
       root.innerHTML = `<div class="app-shell"><div class="rpg-window"><strong>⚠️ 載入失敗</strong><p>${(err as Error).message}</p></div></div>`;
