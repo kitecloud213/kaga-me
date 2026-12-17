@@ -1,5 +1,6 @@
 import './styles/retro.css';
 import { api, connectWs } from './api';
+import { createEditorSession, discardDraft, publishDraft, takeOutdatedDrafts } from './editorSession';
 import type { CharacterBundleResponse, EinkCardPayload, FurnitureDef, ProjectRecord, RoomState, UserSummary } from './types';
 import { mountMapView } from './views/mapView';
 import { mountRoomEditorView } from './views/roomEditorView';
@@ -22,6 +23,7 @@ let projects: ProjectRecord[] = [];
 let charBundle: CharacterBundleResponse | null = null;
 let einkCard: EinkCardPayload | null = null;
 let cleanupView: (() => void) | null = null;
+const editorSession = createEditorSession();
 
 function showToast(message: string) {
   const existing = document.querySelector('.toast');
@@ -66,6 +68,9 @@ async function refreshAll() {
     charBundle = cRes;
     einkCard = eRes;
     renderApp();
+    for (const room of takeOutdatedDrafts(editorSession, rooms)) {
+      showToast(`⚠️ 其他人已更新「${room.name}」，你尚未發布的擺設若現在發布會覆蓋對方的版本`);
+    }
   } catch (err) {
     const root = document.getElementById('app');
     if (root) {
@@ -169,20 +174,24 @@ function renderApp() {
       },
       onTriggerNfc: (actionId, label) => void executeCheckin(actionId, label)
     });
-  } else if (activeTab === 'editor' && rooms.length > 0) {
+  } else if (activeTab === 'editor' && rooms.length > 0 && charBundle) {
     cleanupView = mountRoomEditorView(viewRoot, {
       rooms,
       furniture,
       furnitureMap,
       activeFloorId,
       allowPrivate: activeUserId === 'zero',
+      session: editorSession,
+      publishReward: charBundle.catalogs.config.roomPublishReward,
       onSelectFloor: (fid) => {
         activeFloorId = fid;
         renderApp();
       },
-      onPublish: async (roomId, placements) => {
+      onPublish: async (room) => {
         try {
-          const res = await api.saveRoomPlacements(roomId, activeUserId, placements);
+          const res = await publishDraft(editorSession, room, (placements) =>
+            api.saveRoomPlacements(room.id, activeUserId, placements)
+          );
           showToast(
             res.reward.eligible
               ? `✅ 房間擺設已即時同步！獲得空間整備獎勵 <strong>DEX +${res.reward.dex}, REP +${res.reward.rep}, +${res.reward.exp} EXP</strong>`
@@ -195,6 +204,7 @@ function renderApp() {
       },
       onApplyPreset: async (roomId, presetId) => {
         const res = await api.applyPreset(roomId, activeUserId, presetId);
+        discardDraft(editorSession, roomId);
         showToast(`⚡ 已切換模板：<strong>${res.appliedPreset}</strong>`);
         await refreshAll();
       },
@@ -205,11 +215,12 @@ function renderApp() {
       }
     });
   } else if (activeTab === 'character' && charBundle) {
+    const { focusBuffMultiplier } = charBundle.catalogs.config;
     mountCharacterView(viewRoot, charBundle, {
       onCheckin: (actionId) => executeCheckin(actionId),
       onActivateFocus: async () => {
         await api.activateFocus(activeUserId);
-        showToast('⚡ 已啟動《心流結界》！下一次非休息行動獲得 <strong>1.5× EXP</strong>');
+        showToast(`⚡ 已啟動《心流結界》！下一次非休息行動獲得 <strong>${focusBuffMultiplier}× EXP</strong>`);
         await refreshAll();
       },
       onSwitchJob: async (jobId) => {
@@ -229,8 +240,9 @@ function renderApp() {
   }
 }
 
-connectWs(() => {
-  void refreshAll();
+connectWs({
+  onEvent: () => void refreshAll(),
+  onReconnect: () => void refreshAll()
 });
 
 void refreshAll();

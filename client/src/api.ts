@@ -17,6 +17,7 @@ import type {
   SwitchJobResponse,
   UpdateProjectRequest,
   UsersResponse,
+  WsEvent,
   ZonePrivacyRequest
 } from './types';
 
@@ -80,16 +81,47 @@ export const api = {
   getEinkCard: (userId: string) => fetchJson<EinkCardPayload>(`/api/eink/${userId}/card`)
 };
 
-export function connectWs(onEvent: (evt: { type: string; payload: unknown }) => void): () => void {
+const RECONNECT_BASE_MS = 1000;
+const RECONNECT_MAX_MS = 30000;
+
+/** 斷線後自動重連。重新連上時呼叫 onReconnect，讓畫面補回斷線期間錯過的變更。 */
+export function connectWs(handlers: {
+  onEvent: (evt: WsEvent) => void;
+  onReconnect: () => void;
+}): () => void {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(`${proto}//${location.host}/ws`);
-  ws.addEventListener('message', (e) => {
-    try {
-      const parsed = JSON.parse(String(e.data)) as { type: string; payload: unknown };
-      onEvent(parsed);
-    } catch {
-      // ignore malformed messages
-    }
-  });
-  return () => ws.close();
+  const url = `${proto}//${location.host}/ws`;
+  let ws: WebSocket;
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let failedAttempts = 0;
+  let stopped = false;
+
+  const open = () => {
+    ws = new WebSocket(url);
+    ws.addEventListener('open', () => {
+      const isReconnect = failedAttempts > 0;
+      failedAttempts = 0;
+      if (isReconnect) handlers.onReconnect();
+    });
+    ws.addEventListener('message', (e) => {
+      try {
+        handlers.onEvent(JSON.parse(String(e.data)) as WsEvent);
+      } catch {
+        // ignore malformed messages
+      }
+    });
+    ws.addEventListener('close', () => {
+      if (stopped) return;
+      const delay = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** failedAttempts);
+      failedAttempts += 1;
+      retryTimer = setTimeout(open, delay);
+    });
+  };
+
+  open();
+  return () => {
+    stopped = true;
+    clearTimeout(retryTimer);
+    ws.close();
+  };
 }
