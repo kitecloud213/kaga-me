@@ -12,7 +12,7 @@ LAST_GOOD_REF="refs/kaga/last-good"   # 最後一個確認正常的版本
 PREVIOUS=""
 
 rollback_hint() {
-  echo "✗ 更新失敗。若網站異常，退回上一個正常的版本：" >&2
+  echo "✗ 更新未完成。網站可能還開著，但重新開機後不一定能啟動。請排除問題後重跑本腳本，或退回上一個正常的版本：" >&2
   echo "    cd $APP_DIR && git switch --detach $PREVIOUS && npm ci && npm run build" >&2
   echo "    sudo launchctl kickstart -k system/me.kaga.server" >&2
 }
@@ -33,6 +33,8 @@ main() {
   # 第一次更新時記下安裝的版本。之後即使更新失敗、HEAD 停在壞版本，仍退得回正常版本
   git rev-parse --verify --quiet "$LAST_GOOD_REF" >/dev/null || git update-ref "$LAST_GOOD_REF" HEAD
   PREVIOUS="$(git rev-parse --short "$LAST_GOOD_REF")"
+  # 先取得 sudo 權限，避免建置完才因為密碼錯誤而停在新舊交錯的狀態
+  sudo -v
   trap rollback_hint ERR
 
   echo "→ 備份資料庫"

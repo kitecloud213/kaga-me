@@ -34,16 +34,16 @@ sw_vers; uname -m; sysctl -n hw.memsize; df -h /; fdesetup status; pmset -g | gr
    xcode-select --install
    ```
 3. 到 <https://go.dev/dl/> 下載並安裝 macOS 版 Go。Intel 選 x86-64，Apple 晶片選 ARM64。
-4. 開一個**新的**終端機視窗，安裝 Tailscale 系統服務版：
+4. 開一個**新的**終端機視窗，安裝 Tailscale 系統服務版。安裝前到 <https://github.com/tailscale/tailscale/releases> 確認最新穩定版，並改掉第一行的版本號：
    ```bash
-   V=v1.106.7   # 安裝前到 https://github.com/tailscale/tailscale/releases 確認最新穩定版
+   V=v1.106.7
    go install tailscale.com/cmd/tailscale@$V tailscale.com/cmd/tailscaled@$V
    sudo mkdir -p /usr/local/bin
    sudo cp ~/go/bin/tailscale /usr/local/bin/
    sudo ~/go/bin/tailscaled install-system-daemon
    sudo /usr/local/bin/tailscale up --ssh
    ```
-5. 最後一行會顯示一個登入網址。**不要自己打開，把它傳給維護者**，由維護者用自己的 Tailscale 帳號登入。
+5. 最後一行會顯示一個登入網址。**不要自己打開，用私訊傳給維護者**，由維護者用自己的 Tailscale 帳號登入。先打開網址的人會取得這台 iMac 的連線權，所以不要貼在群組。
 6. 用安全的方式把 `kaga` 帳號的密碼交給維護者（安裝系統服務需要）。
 
 不要開啟「系統設定 → 一般 → 共享 → 遠端登入」，那會讓同一個 Wi-Fi 的人也能嘗試連線。也不要改裝 Tailscale 圖形版：它要有人登入桌面後才會執行，而且不能當 SSH 主機。
@@ -52,7 +52,7 @@ sw_vers; uname -m; sysctl -n hw.memsize; df -h /; fdesetup status; pmset -g | gr
 
 ### 1. 接手連線
 
-1. 打開對方傳來的網址並登入，iMac 就會加入你的 Tailscale 網路。
+1. 打開對方傳來的網址並登入，iMac 就會加入你的 Tailscale 網路。到管理頁的 Machines 核對出現的是這台 iMac。
 2. 到 Tailscale 管理頁的 Machines，對 iMac 選 **Disable key expiry**。否則 180 天後會斷線，需要有人到現場重新登入。
 3. 確認能連入：`ssh kaga@<iMac 的 Tailscale 名稱>`
 
@@ -60,8 +60,10 @@ sw_vers; uname -m; sysctl -n hw.memsize; df -h /; fdesetup status; pmset -g | gr
 
 改之前先取得擁有者同意。
 
+以下設定讓 iMac 不休眠、斷電恢復後自動開機，並使用日本時間。
+
 ```bash
-sudo pmset -a sleep 0 disksleep 0 autorestart 1   # 不休眠，斷電恢復後自動開機
+sudo pmset -a sleep 0 disksleep 0 autorestart 1
 sudo systemsetup -settimezone Asia/Tokyo
 ```
 
@@ -75,8 +77,7 @@ cd /tmp
 BASE=https://nodejs.org/dist/latest-v24.x
 PKG=$(curl -fsSL $BASE/SHASUMS256.txt | awk '/\.pkg$/ {print $2}')
 curl -fsSLO "$BASE/$PKG"
-curl -fsSL $BASE/SHASUMS256.txt | grep "$PKG" | shasum -a 256 -c -   # 必須顯示 OK
-sudo installer -pkg "$PKG" -target /
+curl -fsSL $BASE/SHASUMS256.txt | grep "$PKG" | shasum -a 256 -c - && sudo installer -pkg "$PKG" -target /
 /usr/local/bin/node -v
 ```
 
@@ -94,9 +95,14 @@ for name in me.kaga.server me.kaga.backup; do
   sudo launchctl bootstrap system /Library/LaunchDaemons/$name.plist
 done
 
-until curl -fs http://127.0.0.1:5173/api/health; do sleep 1; done   # 應回傳 "ok":true；超過 30 秒就按 Ctrl+C 看 server.log
-sudo launchctl kickstart system/me.kaga.backup   # 立刻試跑一次備份
-sleep 5; cat /Users/kaga/kaga-me-data/logs/backup.log   # 應顯示「已備份到 …」
+until curl -fs http://127.0.0.1:5173/api/health; do sleep 1; done
+```
+
+應顯示 `"ok":true`。超過 30 秒沒有回應，就按 Ctrl+C 並查看 `logs/server.log`。接著試跑一次備份，應顯示「已備份到 …」：
+
+```bash
+sudo launchctl kickstart system/me.kaga.backup
+sleep 5; cat /Users/kaga/kaga-me-data/logs/backup.log
 ```
 
 ### 5. 開放給團隊成員
@@ -169,16 +175,23 @@ sudo launchctl kickstart -k system/me.kaga.server
 
 每天 04:00 與每次更新前會自動備份，保留 14 天。還原會失去該備份之後的所有變更。
 
-```bash
-cd /Users/kaga/kaga-me-data
-ls backups
-sudo launchctl bootout system/me.kaga.server
-OLD=replaced-$(date +%Y%m%d-%H%M%S)
-mkdir "$OLD" && mv kaga-me.sqlite* "$OLD"/                # 保留現況，確認沒問題再刪
-cp backups/<要還原的檔案> kaga-me.sqlite
-sudo launchctl bootstrap system /Library/LaunchDaemons/me.kaga.server.plist
-until curl -fs http://127.0.0.1:5173/api/health; do sleep 1; done
-```
+1. 停止服務，列出備份：
+   ```bash
+   cd /Users/kaga/kaga-me-data
+   sudo launchctl bootout system/me.kaga.server
+   ls backups
+   ```
+2. 把第一行改成要還原的檔名再執行。現有的資料庫會移到 `replaced-…` 資料夾，確認沒問題後再刪：
+   ```bash
+   FILE=kaga-me-YYYYMMDD-HHMMSS.sqlite
+   OLD=replaced-$(date +%Y%m%d-%H%M%S)
+   ls "backups/$FILE" && mkdir "$OLD" && mv kaga-me.sqlite* "$OLD"/ && cp "backups/$FILE" kaga-me.sqlite && echo 還原完成
+   ```
+3. **看到「還原完成」才啟動服務**，否則會建立一個全新的空白資料庫：
+   ```bash
+   sudo launchctl bootstrap system /Library/LaunchDaemons/me.kaga.server.plist
+   until curl -fs http://127.0.0.1:5173/api/health; do sleep 1; done
+   ```
 
 ### 異地備份
 

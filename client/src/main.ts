@@ -266,8 +266,12 @@ function renderApp() {
 /** 確認首頁拿得到才重載，否則瀏覽器會停在錯誤頁，無人看管的 Kiosk 就回不來了 */
 async function reloadPage() {
   const ready = await fetch(location.href, { cache: 'no-store' }).then((res) => res.ok, () => false);
-  if (ready) location.reload();
-  else window.setTimeout(() => void reloadPage(), REFRESH_RETRY_MS);
+  if (ready) {
+    location.reload();
+    return;
+  }
+  void refreshAll(); // 等待期間仍要補上斷線時錯過的變更
+  window.setTimeout(() => void reloadPage(), REFRESH_RETRY_MS);
 }
 
 connectWs({
