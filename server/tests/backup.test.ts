@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -59,6 +60,21 @@ describe('backupDatabase', () => {
     fs.writeFileSync(dbPath, 'this is not a sqlite database file, just some harmless text');
     await expect(backupDatabase({ dbPath, backupDir })).rejects.toThrow();
     expect(fs.readdirSync(backupDir)).toEqual([old]);
+
+    fs.writeFileSync(dbPath, '');
+    await expect(backupDatabase({ dbPath, backupDir })).rejects.toThrow('空的資料庫');
+    expect(fs.readdirSync(backupDir)).toEqual([old]);
+  });
+
+  it('backs up when the script is started through a symlink', () => {
+    createDatabase(dbPath, data).close();
+    const link = path.join(dir, 'app');
+    fs.symlinkSync(process.cwd(), link);
+    execFileSync(process.execPath, ['--import', 'tsx', path.join(link, 'scripts/backup.ts')], {
+      env: { ...process.env, KAGA_DB_PATH: dbPath, KAGA_BACKUP_DIR: backupDir },
+      stdio: 'pipe'
+    });
+    expect(fs.readdirSync(backupDir)).toHaveLength(1);
   });
 
   it('rejects a copy whose pages are damaged even though the file still opens', async () => {

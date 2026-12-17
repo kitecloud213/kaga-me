@@ -263,11 +263,19 @@ function renderApp() {
   }
 }
 
+/** 確認首頁拿得到才重載，否則瀏覽器會停在錯誤頁，無人看管的 Kiosk 就回不來了 */
+async function reloadPage() {
+  const ready = await fetch(location.href, { cache: 'no-store' }).then((res) => res.ok, () => false);
+  if (ready) location.reload();
+  else window.setTimeout(() => void reloadPage(), REFRESH_RETRY_MS);
+}
+
 connectWs({
   onEvent: () => void refreshAll(),
   onReconnect: () => {
     // 斷線常常是因為部署了新版。Kiosk 沒有人能手動重新整理，所以整頁重載以換上新的前端
-    if (kioskMode) location.reload();
+    // 有草稿代表有人在用，重載會弄丟它
+    if (kioskMode && editorSession.drafts.size === 0) void reloadPage();
     else void refreshAll();
   }
 });

@@ -8,7 +8,7 @@ export KAGA_DB_PATH="${KAGA_DB_PATH:-/Users/kaga/kaga-me-data/kaga-me.sqlite}"
 export TZ="Asia/Tokyo"
 export PATH="/usr/local/bin:$PATH"
 HEALTH_URL="http://127.0.0.1:5173/api/health"
-LAST_GOOD_REF="refs/kaga/last-good"   # 最後一次通過健康檢查的版本
+LAST_GOOD_REF="refs/kaga/last-good"   # 最後一個確認正常的版本
 PREVIOUS=""
 
 rollback_hint() {
@@ -30,8 +30,9 @@ main() {
     exit 1
   fi
 
-  # 上次更新若失敗，HEAD 可能就是壞版本，所以優先用記錄下來的正常版本
-  PREVIOUS="$(git rev-parse --short --verify --quiet "$LAST_GOOD_REF" || git rev-parse --short HEAD)"
+  # 第一次更新時記下安裝的版本。之後即使更新失敗、HEAD 停在壞版本，仍退得回正常版本
+  git rev-parse --verify --quiet "$LAST_GOOD_REF" >/dev/null || git update-ref "$LAST_GOOD_REF" HEAD
+  PREVIOUS="$(git rev-parse --short "$LAST_GOOD_REF")"
   trap rollback_hint ERR
 
   echo "→ 備份資料庫"

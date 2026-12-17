@@ -94,9 +94,9 @@ for name in me.kaga.server me.kaga.backup; do
   sudo launchctl bootstrap system /Library/LaunchDaemons/$name.plist
 done
 
-curl http://127.0.0.1:5173/api/health            # 應回傳 "ok":true
+until curl -fs http://127.0.0.1:5173/api/health; do sleep 1; done   # 應回傳 "ok":true；超過 30 秒就按 Ctrl+C 看 server.log
 sudo launchctl kickstart system/me.kaga.backup   # 立刻試跑一次備份
-ls -l /Users/kaga/kaga-me-data/backups
+sleep 5; cat /Users/kaga/kaga-me-data/logs/backup.log   # 應顯示「已備份到 …」
 ```
 
 ### 5. 開放給團隊成員
@@ -106,7 +106,25 @@ sudo tailscale serve --bg 5173
 tailscale serve status
 ```
 
-第一次執行可能會要求開啟 HTTPS，依畫面的網址操作。之後在 Tailscale 管理頁邀請成員，他們裝好 Tailscale 就能打開 `serve status` 顯示的網址。
+第一次執行可能會要求開啟 HTTPS，依畫面的網址操作。
+
+**邀請成員之前，先限制他們能連到哪裡。** Tailscale 的預設規則讓每個成員都能連到你網路裡的所有裝置，包含你自己的電腦。到管理頁的 Access controls，把允許全部（`"*"` 到 `"*"`）的規則換成下面這份：
+
+```json
+{
+  "grants": [
+    { "src": ["autogroup:member"], "dst": ["autogroup:self"], "ip": ["*"] },
+    { "src": ["autogroup:member"], "dst": ["<iMac 的 100.x.y.z>"], "ip": ["tcp:443"] }
+  ],
+  "ssh": [
+    { "action": "check", "src": ["autogroup:member"], "dst": ["autogroup:self"], "users": ["autogroup:nonroot"] }
+  ]
+}
+```
+
+意思是：每個人只能連自己的裝置，加上 iMac 的網站；只有你能 SSH 進 iMac。iMac 的位址用 `tailscale ip -4` 查。規則是相加的，只要留著任何一條允許全部的規則，限制就不會生效。
+
+存檔後先確認自己仍能 SSH 進 iMac，再到管理頁邀請成員。他們裝好 Tailscale 就能打開 `serve status` 顯示的網址。
 
 **不要使用 `tailscale funnel`**，那會公開到網際網路。被邀請的人都能以任何角色操作，包含屋主，所以只邀請信任的成員。
 
@@ -155,10 +173,11 @@ sudo launchctl kickstart -k system/me.kaga.server
 cd /Users/kaga/kaga-me-data
 ls backups
 sudo launchctl bootout system/me.kaga.server
-mkdir -p replaced && mv kaga-me.sqlite* replaced/       # 保留現況，確認沒問題再刪
+OLD=replaced-$(date +%Y%m%d-%H%M%S)
+mkdir "$OLD" && mv kaga-me.sqlite* "$OLD"/                # 保留現況，確認沒問題再刪
 cp backups/<要還原的檔案> kaga-me.sqlite
 sudo launchctl bootstrap system /Library/LaunchDaemons/me.kaga.server.plist
-curl http://127.0.0.1:5173/api/health
+until curl -fs http://127.0.0.1:5173/api/health; do sleep 1; done
 ```
 
 ### 異地備份
@@ -187,6 +206,7 @@ rsync -av kaga@<iMac 的 Tailscale 名稱>:kaga-me-data/backups/ ~/kaga-me-backu
 - [ ] `sudo launchctl kill SIGKILL system/me.kaga.server` 後，服務自動重新啟動
 - [ ] 拔掉網路，iMac 本機仍可操作
 - [ ] 沒有加入 Tailscale 的手機連同一個 Wi-Fi，打不開網站，也連不到 SSH
+- [ ] 受邀成員打得開網站，但連不到 iMac 的 SSH，也連不到維護者的其他裝置
 - [ ] 兩台裝置用 Tailscale 網址開啟，一邊打卡，另一邊即時更新
 - [ ] 實際做過一次更新、退版與資料還原
 

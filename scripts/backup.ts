@@ -25,6 +25,10 @@ function assertHealthy(file: string): void {
   try {
     const row = db.prepare('PRAGMA integrity_check').get() as { integrity_check: string };
     if (row.integrity_check !== 'ok') throw new Error(`備份檔損壞：${row.integrity_check}`);
+    const { tables } = db.prepare("SELECT count(*) AS tables FROM sqlite_schema WHERE type = 'table'").get() as {
+      tables: number;
+    };
+    if (tables === 0) throw new Error('來源是空的資料庫，請確認 KAGA_DB_PATH');
   } finally {
     db.close();
   }
@@ -61,7 +65,8 @@ export async function backupDatabase(opts: {
   return { file, removed };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// realpath：經由 symlink 執行時，argv 與模組路徑不同，不處理會什麼都沒做卻回報成功
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dbPath = path.resolve(process.env.KAGA_DB_PATH ?? 'data/kaga-me.sqlite');
   const backupDir = path.resolve(process.env.KAGA_BACKUP_DIR ?? path.join(path.dirname(dbPath), 'backups'));
   const { file, removed } = await backupDatabase({ dbPath, backupDir });
