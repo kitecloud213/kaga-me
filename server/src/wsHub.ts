@@ -10,6 +10,7 @@ export interface WsEvent {
 export interface WsHub {
   attach(server: Server): void;
   broadcast(type: WsEvent['type'], payload: unknown): void;
+  close(): void;
 }
 
 export function createWsHub(): WsHub {
@@ -38,6 +39,11 @@ export function createWsHub(): WsHub {
           client.send(msg);
         }
       }
+    },
+    close() {
+      if (!wss) return;
+      for (const client of wss.clients) client.terminate();
+      wss.close();
     }
   };
 }
