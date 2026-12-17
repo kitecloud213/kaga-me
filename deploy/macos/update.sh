@@ -8,10 +8,11 @@ export KAGA_DB_PATH="${KAGA_DB_PATH:-/Users/kaga/kaga-me-data/kaga-me.sqlite}"
 export TZ="Asia/Tokyo"
 export PATH="/usr/local/bin:$PATH"
 HEALTH_URL="http://127.0.0.1:5173/api/health"
+LAST_GOOD_REF="refs/kaga/last-good"   # 最後一次通過健康檢查的版本
 PREVIOUS=""
 
 rollback_hint() {
-  echo "✗ 更新失敗。若網站異常，退回更新前的版本：" >&2
+  echo "✗ 更新失敗。若網站異常，退回上一個正常的版本：" >&2
   echo "    cd $APP_DIR && git switch --detach $PREVIOUS && npm ci && npm run build" >&2
   echo "    sudo launchctl kickstart -k system/me.kaga.server" >&2
 }
@@ -29,7 +30,8 @@ main() {
     exit 1
   fi
 
-  PREVIOUS="$(git rev-parse --short HEAD)"
+  # 上次更新若失敗，HEAD 可能就是壞版本，所以優先用記錄下來的正常版本
+  PREVIOUS="$(git rev-parse --short --verify --quiet "$LAST_GOOD_REF" || git rev-parse --short HEAD)"
   trap rollback_hint ERR
 
   echo "→ 備份資料庫"
@@ -45,6 +47,7 @@ main() {
   echo "→ 等待服務就緒"
   for _ in $(seq 30); do
     if curl -fsS --max-time 2 "$HEALTH_URL" >/dev/null 2>&1; then
+      git update-ref "$LAST_GOOD_REF" HEAD
       echo "✓ 已從 $PREVIOUS 更新到 $(git rev-parse --short HEAD)"
       exit 0
     fi
