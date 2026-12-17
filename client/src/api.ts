@@ -1,11 +1,23 @@
 import type {
+  ApplyPresetRequest,
+  ApplyPresetResponse,
   CharacterBundleResponse,
+  CheckinRequest,
+  CheckinResponse,
   EinkCardPayload,
-  FurnitureDef,
-  ProjectRecord,
+  FocusResponse,
+  ProjectResponse,
+  ProjectsResponse,
   RoomPlacement,
-  RoomState,
-  UserSummary
+  RoomResponse,
+  RoomsResponse,
+  SavePlacementsRequest,
+  SavePlacementsResponse,
+  SwitchJobRequest,
+  SwitchJobResponse,
+  UpdateProjectRequest,
+  UsersResponse,
+  ZonePrivacyRequest
 } from './types';
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -29,65 +41,41 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  getUsers: () => fetchJson<{ users: UserSummary[] }>('/api/users'),
+  getUsers: () => fetchJson<UsersResponse>('/api/users'),
   getCharacter: (userId: string) => fetchJson<CharacterBundleResponse>(`/api/characters/${userId}`),
   activateFocus: (userId: string) =>
-    fetchJson<{ character: CharacterBundleResponse['character'] }>(`/api/characters/${userId}/focus`, {
-      method: 'POST'
-    }),
+    fetchJson<FocusResponse>(`/api/characters/${userId}/focus`, { method: 'POST' }),
   switchJob: (userId: string, jobId: string) =>
-    fetchJson<{ ok: boolean }>(`/api/characters/${userId}/job`, {
+    fetchJson<SwitchJobResponse>(`/api/characters/${userId}/job`, {
       method: 'POST',
-      body: JSON.stringify({ jobId })
+      body: JSON.stringify({ jobId } satisfies SwitchJobRequest)
     }),
   checkin: (userId: string, actionId: string, sourceType = 'nfc_tag') =>
-    fetchJson<{
-      expGained: number;
-      statDelta: Record<string, number>;
-      multipliers: Record<string, number>;
-      leveledUp: boolean;
-      previousLevel: number;
-      newlyUnlockedJobs: string[];
-      glimmerSkill: { id: string; name: string; description: string } | null;
-      character: CharacterBundleResponse['character'];
-    }>('/api/actions/checkin', {
+    fetchJson<CheckinResponse>('/api/actions/checkin', {
       method: 'POST',
-      body: JSON.stringify({ userId, actionId, sourceType })
+      body: JSON.stringify({ userId, actionId, sourceType } satisfies CheckinRequest)
     }),
-  getRooms: () =>
-    fetchJson<{
-      propertyName: string;
-      propertyAddress: string;
-      rooms: RoomState[];
-      furniture: FurnitureDef[];
-    }>('/api/rooms'),
-  saveRoomPlacements: (
-    roomId: string,
-    userId: string,
-    placements: RoomPlacement[]
-  ) =>
-    fetchJson<{
-      room: RoomState;
-      reward: { eligible: boolean; reason?: string; dex: number; rep: number; exp: number };
-    }>(`/api/rooms/${roomId}/placements`, {
+  getRooms: () => fetchJson<RoomsResponse>('/api/rooms'),
+  saveRoomPlacements: (roomId: string, userId: string, placements: RoomPlacement[]) =>
+    fetchJson<SavePlacementsResponse>(`/api/rooms/${roomId}/placements`, {
       method: 'PUT',
-      body: JSON.stringify({ userId, placements })
+      body: JSON.stringify({ userId, placements } satisfies SavePlacementsRequest)
     }),
   applyPreset: (roomId: string, userId: string, presetId: string) =>
-    fetchJson<{ room: RoomState; appliedPreset: string }>(`/api/rooms/${roomId}/preset`, {
+    fetchJson<ApplyPresetResponse>(`/api/rooms/${roomId}/preset`, {
       method: 'POST',
-      body: JSON.stringify({ userId, presetId })
+      body: JSON.stringify({ userId, presetId } satisfies ApplyPresetRequest)
     }),
   setZonePrivacy: (roomId: string, zoneId: string, isPublic: boolean) =>
-    fetchJson<{ room: RoomState }>(`/api/rooms/${roomId}/zones/${zoneId}/privacy`, {
+    fetchJson<RoomResponse>(`/api/rooms/${roomId}/zones/${zoneId}/privacy`, {
       method: 'PATCH',
-      body: JSON.stringify({ isPublic })
+      body: JSON.stringify({ isPublic } satisfies ZonePrivacyRequest)
     }),
-  getProjects: () => fetchJson<{ projects: ProjectRecord[] }>('/api/projects'),
+  getProjects: () => fetchJson<ProjectsResponse>('/api/projects'),
   updateProject: (id: string, progressPct: number) =>
-    fetchJson<{ project: ProjectRecord }>(`/api/projects/${id}`, {
+    fetchJson<ProjectResponse>(`/api/projects/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ progressPct })
+      body: JSON.stringify({ progressPct } satisfies UpdateProjectRequest)
     }),
   getEinkCard: (userId: string) => fetchJson<EinkCardPayload>(`/api/eink/${userId}/card`)
 };

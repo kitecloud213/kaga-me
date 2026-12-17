@@ -1,11 +1,6 @@
 import type { Server } from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
-
-export interface WsEvent {
-  type: 'room:updated' | 'character:updated' | 'project:updated';
-  payload: unknown;
-  timestamp: string;
-}
+import type { WsEvent } from './types';
 
 export interface WsHub {
   attach(server: Server): void;
